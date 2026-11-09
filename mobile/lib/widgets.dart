@@ -271,6 +271,7 @@ class Field extends StatelessWidget {
   final bool required;
   final int maxLines;
   final bool obscure;
+  final bool enabled;
   final String? Function(String?)? validator;
   const Field(
     this.controller,
@@ -284,6 +285,7 @@ class Field extends StatelessWidget {
     this.required = false,
     this.maxLines = 1,
     this.obscure = false,
+    this.enabled = true,
     this.validator,
   });
   @override
@@ -291,6 +293,7 @@ class Field extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 12),
     child: TextFormField(
       controller: controller,
+      enabled: enabled,
       obscureText: obscure,
       maxLines: obscure ? 1 : maxLines,
       keyboardType: number ? TextInputType.numberWithOptions(decimal: decimal) : null,
@@ -309,6 +312,7 @@ class Dropdown<T> extends StatelessWidget {
   final Map<T, String> items;
   final ValueChanged<T?> onChanged;
   final bool required;
+  final bool enabled;
   const Dropdown({
     super.key,
     required this.label,
@@ -316,6 +320,7 @@ class Dropdown<T> extends StatelessWidget {
     required this.items,
     required this.onChanged,
     this.required = false,
+    this.enabled = true,
   });
   @override
   Widget build(BuildContext context) => Padding(
@@ -332,7 +337,7 @@ class Dropdown<T> extends StatelessWidget {
             child: Text(e.value, overflow: TextOverflow.ellipsis),
           ),
       ],
-      onChanged: onChanged,
+      onChanged: enabled ? onChanged : null,
       validator: required ? (v) => v == null ? 'Obligatorio' : null : null,
     ),
   );

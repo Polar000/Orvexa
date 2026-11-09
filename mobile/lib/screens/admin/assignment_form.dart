@@ -38,6 +38,12 @@ class _AssignmentFormState extends State<AssignmentForm> {
 
   bool _busy = false;
 
+  /// Con reportes, el pago diario queda fijo (también lo exige la base de datos).
+  /// Si estaba en 0 (nunca se puso), se puede poner una vez.
+  late final bool _hasReports = a != null && (widget.store.data?.reports.any((r) => r.assignmentId == a!.id) ?? false);
+  bool get _opLocked => _hasReports && a!.operatorDailyPay != 0;
+  bool get _hpLocked => _hasReports && a!.helperDailyPay != 0;
+
   @override
   void initState() {
     super.initState();
@@ -48,8 +54,8 @@ class _AssignmentFormState extends State<AssignmentForm> {
   }
 
   void _applyMachineDefaults(Machine m) {
-    _opPay.text = numText(m.operatorDailyPay);
-    _hpPay.text = numText(m.helperDailyPay);
+    if (!_opLocked) _opPay.text = numText(m.operatorDailyPay);
+    if (!_hpLocked) _hpPay.text = numText(m.helperDailyPay);
     if (!m.needsHelper) _helper = null;
   }
 
@@ -79,8 +85,8 @@ class _AssignmentFormState extends State<AssignmentForm> {
         'machine_id': _machine,
         'operator_id': _operator,
         'helper_id': m.needsHelper ? _helper : null,
-        'operator_daily_pay': parseNum(_opPay.text) ?? 0,
-        'helper_daily_pay': m.needsHelper && _helper != null ? (parseNum(_hpPay.text) ?? 0) : 0,
+        if (!_opLocked) 'operator_daily_pay': parseNum(_opPay.text) ?? 0,
+        if (!_hpLocked) 'helper_daily_pay': m.needsHelper && _helper != null ? (parseNum(_hpPay.text) ?? 0) : 0,
         'start_date': dateKey(_start),
         'daily_target': int.tryParse(_target.text),
       }),
@@ -148,7 +154,15 @@ class _AssignmentFormState extends State<AssignmentForm> {
               required: true,
               onChanged: (v) => setState(() => _operator = v),
             ),
-            Field(_opPay, 'Pago diario al operador', number: true, decimal: true, prefix: 'Q ', required: true),
+            Field(
+              _opPay,
+              'Pago diario al operador',
+              number: true,
+              decimal: true,
+              prefix: 'Q ',
+              required: true,
+              enabled: !_opLocked,
+            ),
             if (machine?.needsHelper == true) ...[
               const SectionTitle('Ayudante (hincadora)'),
               Dropdown<String?>(
@@ -157,8 +171,24 @@ class _AssignmentFormState extends State<AssignmentForm> {
                 items: {null: 'Sin ayudante', ...helpers},
                 onChanged: (v) => setState(() => _helper = v),
               ),
-              if (_helper != null) Field(_hpPay, 'Pago diario al ayudante', number: true, decimal: true, prefix: 'Q '),
+              if (_helper != null)
+                Field(
+                  _hpPay,
+                  'Pago diario al ayudante',
+                  number: true,
+                  decimal: true,
+                  prefix: 'Q ',
+                  enabled: !_hpLocked,
+                ),
             ],
+            if (_opLocked || _hpLocked)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12, left: 4),
+                child: Text(
+                  'Ya hay reportes: el pago diario quedó fijo. Para otra tarifa, termina esta asignación y crea una nueva.',
+                  style: TextStyle(fontSize: 12, color: Ox.lightGray),
+                ),
+              ),
             Field(
               _target,
               'Meta diaria de esta máquina',

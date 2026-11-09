@@ -33,6 +33,12 @@ class _ProjectFormState extends State<ProjectForm> {
   late int _workDays = p?.workDaysPerWeek ?? 6;
   bool _busy = false;
 
+  /// Con reportes, el cobro queda fijo (también lo exige la base de datos).
+  late final bool _hasReports = p != null && (widget.store.data?.reports.any((r) => r.projectId == p!.id) ?? false);
+  bool get _billingLocked => _hasReports;
+  bool get _priceLocked => _hasReports && p!.pricePerUnit != 0;
+  bool get _rateLocked => _hasReports && p!.dailyRate != 0;
+
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     setState(() => _busy = true);
@@ -42,11 +48,11 @@ class _ProjectFormState extends State<ProjectForm> {
       'location': _location.text.trim().isEmpty ? null : _location.text.trim(),
       'type': _type,
       'status': _status,
-      'billing_mode': _billing,
+      if (!_billingLocked) 'billing_mode': _billing,
       'total_units': int.tryParse(_total.text) ?? 0,
       'daily_target': int.tryParse(_target.text) ?? 0,
-      'price_per_unit': parseNum(_price.text) ?? 0,
-      'daily_rate': parseNum(_rate.text) ?? 0,
+      if (!_priceLocked) 'price_per_unit': parseNum(_price.text) ?? 0,
+      if (!_rateLocked) 'daily_rate': parseNum(_rate.text) ?? 0,
       'start_date': _start == null ? null : dateKey(_start!),
       'work_days_per_week': _workDays,
       'notes': _notes.text.trim().isEmpty ? null : _notes.text.trim(),
@@ -92,7 +98,7 @@ class _ProjectFormState extends State<ProjectForm> {
               selected: {_type},
               onSelectionChanged: (s) => setState(() {
                 _type = s.first;
-                _billing = _type == 'hincado' ? 'por_unidad' : 'por_dia';
+                if (!_billingLocked) _billing = _type == 'hincado' ? 'por_unidad' : 'por_dia';
               }),
             ),
             const SectionTitle('Datos'),
@@ -110,6 +116,7 @@ class _ProjectFormState extends State<ProjectForm> {
               label: 'Se cobra',
               value: _billing,
               items: const {'por_unidad': 'Por inca / unidad', 'por_dia': 'Por día de máquina'},
+              enabled: !_billingLocked,
               onChanged: (v) => setState(() => _billing = v ?? _billing),
             ),
             if (_billing == 'por_unidad')
@@ -121,9 +128,26 @@ class _ProjectFormState extends State<ProjectForm> {
                 prefix: r'$ ',
                 hint: '13 – 30',
                 required: true,
+                enabled: !_priceLocked,
               )
             else
-              Field(_rate, 'Tarifa por día (por máquina)', number: true, decimal: true, prefix: r'$ ', required: true),
+              Field(
+                _rate,
+                'Tarifa por día (por máquina)',
+                number: true,
+                decimal: true,
+                prefix: r'$ ',
+                required: true,
+                enabled: !_rateLocked,
+              ),
+            if (_billingLocked)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12, left: 4),
+                child: Text(
+                  'Ya hay reportes: el cobro quedó fijo. Para otro precio, crea un proyecto nuevo.',
+                  style: TextStyle(fontSize: 12, color: Ox.lightGray),
+                ),
+              ),
             const SectionTitle('Alcance y tiempo'),
             Field(
               _total,
