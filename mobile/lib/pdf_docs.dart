@@ -14,6 +14,24 @@ const _dark = PdfColor.fromInt(0xFF15191C);
 const _gray = PdfColor.fromInt(0xFF6B7276);
 const _line = PdfColor.fromInt(0xFFDDDFE0);
 
+// Logo de Orvexa (mismo dibujo que brand/svg/): sobre papel blanco va en negro.
+const _symbolSvg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><g fill="#080A0B">'
+    '<path d="M84 6H172A56 56 0 0 1 228 62V150A56 56 0 0 1 172 206H150V162H172A12 12 0 0 0 184 150V62A12 12 0 0 0 '
+    '172 50H84A12 12 0 0 0 72 62V150A12 12 0 0 0 84 162H106V206H84A56 56 0 0 1 28 150V62A56 56 0 0 1 84 6Z"/>'
+    '<path d="M116 86H140V234L128 250L116 234Z"/></g></svg>';
+const _wordmarkSvg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 654 100"><g fill="#080A0B" fill-rule="evenodd">'
+    '<path d="M28 0H70A28 28 0 0 1 98 28V72A28 28 0 0 1 70 100H28A28 28 0 0 1 0 72V28A28 28 0 0 1 28 0Z'
+    'M28 22A6 6 0 0 0 22 28V72A6 6 0 0 0 28 78H70A6 6 0 0 0 76 72V28A6 6 0 0 0 70 22Z"/>'
+    '<path transform="translate(112 0)" d="M0 0H66A28 28 0 0 1 94 28V36A28 28 0 0 1 66 64H62L94 100H66L35 64H22V100H0Z'
+    'M22 22V42H66A6 6 0 0 0 72 36V28A6 6 0 0 0 66 22Z"/>'
+    '<path transform="translate(218 0)" d="M0 0H24L48 72L72 0H96L62 100H34Z"/>'
+    '<path transform="translate(328 0)" d="M0 0H86V22H22V39H76V61H22V78H86V100H0Z"/>'
+    '<path transform="translate(428 0)" d="M0 0H27L48 32L69 0H96L62 50L96 100H69L48 68L27 100H0L34 50Z"/>'
+    '<path transform="translate(538 0)" d="M34 0H62L96 100H72L65 80H31L24 100H0ZM36 61H60L48 25Z"/>'
+    '</g></svg>';
+
 pw.Widget _header(String title, String subtitle) => pw.Container(
   padding: const pw.EdgeInsets.only(bottom: 12),
   decoration: const pw.BoxDecoration(
@@ -22,21 +40,13 @@ pw.Widget _header(String title, String subtitle) => pw.Container(
   child: pw.Row(
     crossAxisAlignment: pw.CrossAxisAlignment.end,
     children: [
-      pw.Container(
-        width: 34,
-        height: 34,
-        alignment: pw.Alignment.center,
-        decoration: pw.BoxDecoration(color: _dark, borderRadius: pw.BorderRadius.circular(6)),
-        child: pw.Text(
-          'O',
-          style: pw.TextStyle(color: _yellow, fontWeight: pw.FontWeight.bold, fontSize: 18),
-        ),
-      ),
+      pw.SvgImage(svg: _symbolSvg, width: 34, height: 34),
       pw.SizedBox(width: 10),
       pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          pw.Text('ORVEXA', style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold, letterSpacing: 3)),
+          pw.SvgImage(svg: _wordmarkSvg, height: 16),
+          pw.SizedBox(height: 4),
           pw.Text(
             'HEAVY MACHINERY & INFRASTRUCTURE',
             style: const pw.TextStyle(fontSize: 7, color: _gray, letterSpacing: 1.5),

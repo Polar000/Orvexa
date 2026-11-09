@@ -60,6 +60,7 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   flutter_native_splash: ^2.4.8
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -74,6 +75,7 @@ flutter:
 
   assets:
     - assets/splash/icon.png
+    - assets/brand/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
@@ -118,3 +120,17 @@ flutter_native_splash:
   ios: true
   web: true
   fullscreen: false
+
+# Ícono de la app (Android, iOS y web). Después de cambiarlo, correr: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  image_path: assets/icon/app-icon.png
+  android: true
+  adaptive_icon_background: "#080A0B"
+  adaptive_icon_foreground: assets/icon/app-icon-foreground.png
+  ios: true
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: assets/icon/app-icon.png
+    background_color: "#080A0B"
+    theme_color: "#080A0B"

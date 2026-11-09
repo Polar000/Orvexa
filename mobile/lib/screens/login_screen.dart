@@ -60,11 +60,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              'ORVEXA',
-                              style: Theme.of(context).textTheme.headlineMedium
-                                  ?.copyWith(letterSpacing: 4, fontWeight: FontWeight.w900),
-                            ),
+                            const Wordmark(height: 26),
+                            const SizedBox(height: 6),
                             const Text(
                               'OPERACIONES DE CAMPO',
                               style: TextStyle(fontSize: 10, letterSpacing: 2.4, color: Ox.lightGray),

@@ -57,11 +57,20 @@ class Logo extends StatelessWidget {
       boxShadow: [BoxShadow(color: Ox.yellow.withValues(alpha: 0.18), blurRadius: 18)],
     ),
     alignment: Alignment.center,
-    child: Text(
-      'O',
-      style: Theme.of(context).textTheme.headlineSmall
-          ?.copyWith(color: Ox.yellow, fontWeight: FontWeight.w900, fontSize: size * 0.5),
-    ),
+    child: Image.asset('assets/brand/orvexa-symbol-on-dark.png', width: size * 0.78, height: size * 0.78),
+  );
+}
+
+/// El nombre ORVEXA dibujado (no es texto con una tipografía), en blanco para fondo oscuro.
+class Wordmark extends StatelessWidget {
+  final double height;
+  const Wordmark({super.key, this.height = 24});
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    'assets/brand/orvexa-wordmark-white.png',
+    height: height,
+    width: height * 6.54,
+    semanticLabel: 'ORVEXA',
   );
 }
 
