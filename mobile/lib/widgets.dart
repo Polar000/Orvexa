@@ -65,6 +65,16 @@ class Logo extends StatelessWidget {
   );
 }
 
+/// Pantalla de carga: igual al splash nativo, para que no se note el cambio al abrir la app.
+class SplashView extends StatelessWidget {
+  const SplashView({super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Ox.black,
+    body: Center(child: Image.asset('assets/splash/icon.png', width: 192, height: 192)),
+  );
+}
+
 class SectionTitle extends StatelessWidget {
   final String text;
   final Widget? trailing;

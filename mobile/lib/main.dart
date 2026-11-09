@@ -58,7 +58,9 @@ class _AuthGateState extends State<AuthGate> {
     });
   }
 
-  void _load() => _profile = db.auth.currentSession == null ? Future.value(null) : Repo.myProfile();
+  void _load() {
+    _profile = db.auth.currentSession == null ? Future.value(null) : Repo.myProfile();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +69,7 @@ class _AuthGateState extends State<AuthGate> {
       future: _profile,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+          return const SplashView();
         }
         if (snap.hasError) {
           return Scaffold(body: ErrorRetry(snap.error!, () => setState(_load)));
