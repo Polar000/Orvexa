@@ -122,6 +122,9 @@ class Project {
     this.notes,
   });
   bool get perUnit => billingMode == 'por_unidad';
+
+  /// Los operadores solo registran o corrigen reportes si está activo (también lo exige la base).
+  bool get acceptsReports => status == 'activo';
   String get unitName => type == 'hincado' ? 'incas' : 'unidades';
   factory Project.fromMap(Map<String, dynamic> m) => Project(
     id: m['id'],

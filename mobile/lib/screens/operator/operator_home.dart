@@ -77,7 +77,7 @@ class _OperatorHomeState extends State<OperatorHome> {
   void _scheduleReminders(OperatorData raw) {
     final d = _merged(raw);
     final today = dayOnly(DateTime.now());
-    final mine = d.assignments.where((a) => a.active && a.operatorId == widget.me.id).toList();
+    final mine = reportableAssignments(d.assignments, d.projects, widget.me.id);
     final reported =
         mine.isNotEmpty && mine.every((a) => d.reports.any((r) => r.assignmentId == a.id && dayOnly(r.date) == today));
     final wd = mine.isEmpty ? 6 : (d.projects[mine.first.projectId]?.workDaysPerWeek ?? 6);
@@ -460,12 +460,22 @@ class _OperatorHomeState extends State<OperatorHome> {
             const SizedBox(height: 16),
             if (_canReport(a))
               FilledButton.icon(
-                onPressed: () => _openReport(d, a, existing: todayReport, date: today),
+                onPressed: p.acceptsReports ? () => _openReport(d, a, existing: todayReport, date: today) : null,
                 icon: Icon(todayReport == null ? Icons.add_task : Icons.edit),
                 label: Text(
                   todayReport == null
                       ? (p.perUnit ? 'REGISTRAR INCAS DE HOY' : 'REGISTRAR DÍA DE TRABAJO')
                       : 'CORREGIR REPORTE DE HOY',
+                ),
+              ),
+            if (_canReport(a) && !p.acceptsReports)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  p.status == 'completado'
+                      ? 'Proyecto completado: ya no se pueden registrar ni corregir reportes.'
+                      : 'Proyecto ${projectStatusLabels[p.status]!.toLowerCase()}: no se pueden registrar ni corregir reportes. Pide al administrador que lo active.',
+                  style: const TextStyle(fontSize: 12, color: Ox.lightGray),
                 ),
               ),
             if (_canReport(a)) const SizedBox(height: 10),
@@ -658,6 +668,7 @@ class _OperatorHomeState extends State<OperatorHome> {
         final editable =
             a != null &&
             _canReport(a) &&
+            (p?.acceptsReports ?? false) &&
             !dayOnly(r.date).isBefore(dayOnly(DateTime.now()).subtract(const Duration(days: 2)));
         return Card(
           child: Column(

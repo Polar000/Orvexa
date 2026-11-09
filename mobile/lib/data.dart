@@ -163,6 +163,9 @@ class Repo {
     id == null ? await db.from('projects').insert(m) : await db.from('projects').update(m).eq('id', id);
   }
 
+  static Future<void> setProjectStatus(String id, String status) =>
+      db.from('projects').update({'status': status}).eq('id', id);
+
   static Future<void> deleteProject(String id) => db.from('projects').delete().eq('id', id);
 
   static Future<void> saveAssignment(String? id, Map<String, dynamic> m) async {

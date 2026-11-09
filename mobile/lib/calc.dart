@@ -431,3 +431,8 @@ List<PayLine> payrollPreview(
 (DateTime, DateTime) quincenaOf(DateTime d) => d.day <= 15
     ? (DateTime(d.year, d.month, 1), DateTime(d.year, d.month, 15))
     : (DateTime(d.year, d.month, 16), DateTime(d.year, d.month + 1, 0));
+
+/// Asignaciones en las que este operador debe reportar hoy.
+List<Assignment> reportableAssignments(Iterable<Assignment> all, Map<String, Project> projects, String uid) => all
+    .where((a) => a.active && a.operatorId == uid && (projects[a.projectId]?.acceptsReports ?? false))
+    .toList();

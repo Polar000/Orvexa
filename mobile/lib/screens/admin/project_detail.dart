@@ -15,6 +15,43 @@ import 'admin_shell.dart';
 import 'assignment_form.dart';
 import 'project_form.dart';
 
+/// Cambia el estado con un toque. "Completado" no está aquí: lo pone la base de datos
+/// cuando los reportes cubren el total de incas.
+class _StatusSelector extends StatefulWidget {
+  final AdminStore store;
+  final Project project;
+  const _StatusSelector({required this.store, required this.project});
+  @override
+  State<_StatusSelector> createState() => _StatusSelectorState();
+}
+
+class _StatusSelectorState extends State<_StatusSelector> {
+  String? _pending; // se marca al instante, sin esperar al servidor
+
+  Future<void> _change(String status) async {
+    setState(() => _pending = status);
+    final ok = await guard(context, () => Repo.setProjectStatus(widget.project.id, status));
+    if (ok) await widget.store.reload();
+    if (mounted) setState(() => _pending = null);
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: SegmentedButton<String>(
+      key: const Key('project-status'),
+      showSelectedIcon: false,
+      segments: const [
+        ButtonSegment(value: 'planificado', label: Text('Planificado')),
+        ButtonSegment(value: 'activo', label: Text('Activo')),
+        ButtonSegment(value: 'pausado', label: Text('Pausado')),
+      ],
+      selected: {_pending ?? widget.project.status},
+      onSelectionChanged: _pending != null ? null : (s) => _change(s.first),
+    ),
+  );
+}
+
 class ProjectDetail extends StatelessWidget {
   final AdminStore store;
   final String projectId;
@@ -103,11 +140,15 @@ class ProjectDetail extends StatelessWidget {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    StatusChip(projectStatusLabels[p.status]!, projectStatusColor(p.status)),
+                    if (p.status == 'completado') StatusChip(projectStatusLabels[p.status]!, projectStatusColor(p.status)),
                     StatusChip(projectTypeLabels[p.type]!, Ox.lightGray),
                     if ((p.client ?? '').isNotEmpty) StatusChip(p.client!, Ox.lightGray),
                   ],
                 ),
+                if (p.status != 'completado') ...[
+                  const SizedBox(height: 12),
+                  _StatusSelector(store: store, project: p),
+                ],
                 if ((p.location ?? '').isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Text(p.location!, style: const TextStyle(color: Ox.lightGray)),
