@@ -194,6 +194,16 @@ class Repo {
   static Future<void> saveSettings(Map<String, dynamic> m) =>
       db.from('company_settings').update({...m, 'updated_at': DateTime.now().toIso8601String()}).eq('id', 1);
 
+  /// Historial de correcciones de un reporte (solo lo puede leer el admin).
+  static Future<List<ReportChange>> reportChanges(String reportId) async {
+    final rows = await db
+        .from('daily_report_changes')
+        .select('*, profiles(full_name)')
+        .eq('report_id', reportId)
+        .order('changed_at', ascending: false);
+    return rows.map(ReportChange.fromMap).toList();
+  }
+
   static Future<void> deleteReport(String id) => db.from('daily_reports').delete().eq('id', id);
 
   // ------------------------------------------------------------ operador

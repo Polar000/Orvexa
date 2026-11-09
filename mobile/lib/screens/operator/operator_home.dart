@@ -460,7 +460,9 @@ class _OperatorHomeState extends State<OperatorHome> {
             const SizedBox(height: 16),
             if (_canReport(a))
               FilledButton.icon(
-                onPressed: p.acceptsReports ? () => _openReport(d, a, existing: todayReport, date: today) : null,
+                onPressed: p.acceptsReports && !payrollClosedOn(d.periods, today)
+                    ? () => _openReport(d, a, existing: todayReport, date: today)
+                    : null,
                 icon: Icon(todayReport == null ? Icons.add_task : Icons.edit),
                 label: Text(
                   todayReport == null
@@ -468,13 +470,15 @@ class _OperatorHomeState extends State<OperatorHome> {
                       : 'CORREGIR REPORTE DE HOY',
                 ),
               ),
-            if (_canReport(a) && !p.acceptsReports)
+            if (_canReport(a) && (!p.acceptsReports || payrollClosedOn(d.periods, today)))
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  p.status == 'completado'
-                      ? 'Proyecto completado: ya no se pueden registrar ni corregir reportes.'
-                      : 'Proyecto ${projectStatusLabels[p.status]!.toLowerCase()}: no se pueden registrar ni corregir reportes. Pide al administrador que lo active.',
+                  !p.acceptsReports
+                      ? (p.status == 'completado'
+                            ? 'Proyecto completado: ya no se pueden registrar ni corregir reportes.'
+                            : 'Proyecto ${projectStatusLabels[p.status]!.toLowerCase()}: no se pueden registrar ni corregir reportes. Pide al administrador que lo active.')
+                      : 'La planilla de hoy ya se cerró: no se pueden registrar ni corregir reportes de este día.',
                   style: const TextStyle(fontSize: 12, color: Ox.lightGray),
                 ),
               ),
@@ -669,6 +673,7 @@ class _OperatorHomeState extends State<OperatorHome> {
             a != null &&
             _canReport(a) &&
             (p?.acceptsReports ?? false) &&
+            !payrollClosedOn(d.periods, r.date) &&
             !dayOnly(r.date).isBefore(dayOnly(DateTime.now()).subtract(const Duration(days: 2)));
         return Card(
           child: Column(

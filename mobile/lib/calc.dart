@@ -433,6 +433,11 @@ List<PayLine> payrollPreview(
     : (DateTime(d.year, d.month, 16), DateTime(d.year, d.month + 1, 0));
 
 /// Asignaciones en las que este operador debe reportar hoy.
-List<Assignment> reportableAssignments(Iterable<Assignment> all, Map<String, Project> projects, String uid) => all
-    .where((a) => a.active && a.operatorId == uid && (projects[a.projectId]?.acceptsReports ?? false))
-    .toList();
+List<Assignment> reportableAssignments(Iterable<Assignment> all, Map<String, Project> projects, String uid) =>
+    all.where((a) => a.active && a.operatorId == uid && (projects[a.projectId]?.acceptsReports ?? false)).toList();
+
+/// ¿Ese día pertenece a una planilla ya cerrada (pagada)? Entonces sus reportes no se pueden cambiar.
+bool payrollClosedOn(Iterable<PayrollPeriod> periods, DateTime day) {
+  final d = dayOnly(day);
+  return periods.any((p) => p.status == 'pagado' && !d.isBefore(dayOnly(p.start)) && !d.isAfter(dayOnly(p.end)));
+}

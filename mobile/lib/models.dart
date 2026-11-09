@@ -548,3 +548,51 @@ class CompanySettings {
     usdToGtq: _d(m?['usd_to_gtq'] ?? 7.64),
   );
 }
+
+/// Una corrección o borrado de un reporte (lo registra la base de datos).
+class ReportChange {
+  final String action; // update | delete
+  final DateTime changedAt;
+  final String? who;
+  final Map<String, dynamic> before;
+  final Map<String, dynamic>? after;
+  ReportChange({required this.action, required this.changedAt, this.who, required this.before, this.after});
+
+  factory ReportChange.fromMap(Map<String, dynamic> m) => ReportChange(
+    action: m['action'],
+    changedAt: DateTime.parse(m['changed_at']).toLocal(),
+    who: (m['profiles'] as Map?)?['full_name'],
+    before: Map<String, dynamic>.from(m['before'] ?? const {}),
+    after: m['after'] == null ? null : Map<String, dynamic>.from(m['after']),
+  );
+
+  static const _fields = {
+    'report_date': 'Fecha',
+    'units_done': 'Incas',
+    'hours_worked': 'Horas',
+    'helper_present': 'Ayudante',
+    'downtime_hours': 'Horas de paro',
+    'downtime_reason': 'Motivo de paro',
+    'pay_day': 'Pagar este día',
+    'hour_meter': 'Horómetro',
+    'notes': 'Observaciones',
+  };
+
+  static String _text(String key, Object? v) {
+    if (v == null || v == '') return '—';
+    if (v is bool) return v ? 'Sí' : 'No';
+    if (key == 'downtime_reason') return downtimeReasonLabels[v] ?? v.toString();
+    return v.toString();
+  }
+
+  /// Lo que cambió, en palabras: "Incas: 120 → 150".
+  List<String> get changes {
+    final a = after;
+    if (a == null) return ['Reporte borrado (tenía ${_text('units_done', before['units_done'])} incas)'];
+    return [
+      for (final e in _fields.entries)
+        if (a.containsKey(e.key) && '${before[e.key]}' != '${a[e.key]}')
+          '${e.value}: ${_text(e.key, before[e.key])} → ${_text(e.key, a[e.key])}',
+    ];
+  }
+}

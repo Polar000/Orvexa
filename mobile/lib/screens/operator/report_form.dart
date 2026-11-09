@@ -246,6 +246,7 @@ class _ReportFormState extends State<ReportForm> {
               onPressed: _busy ? null : _save,
               child: _busy ? const CircularProgressIndicator(color: Ox.black) : const Text('GUARDAR REPORTE'),
             ),
+            if (widget.asAdmin && widget.existing != null) _ReportHistory(reportId: widget.existing!.id),
           ],
         ),
       ),
@@ -314,5 +315,50 @@ class _ReportFormState extends State<ReportForm> {
       onPressed: onTap,
       child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
     ),
+  );
+}
+
+/// Quién corrigió este reporte y qué cambió (solo el admin lo ve).
+class _ReportHistory extends StatefulWidget {
+  final String reportId;
+  const _ReportHistory({required this.reportId});
+  @override
+  State<_ReportHistory> createState() => _ReportHistoryState();
+}
+
+class _ReportHistoryState extends State<_ReportHistory> {
+  late final Future<List<ReportChange>> _f = Repo.reportChanges(widget.reportId);
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<ReportChange>>(
+    future: _f,
+    builder: (context, snap) {
+      final items = snap.data ?? const <ReportChange>[];
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SectionTitle('Historial de cambios'),
+          if (snap.connectionState != ConnectionState.done)
+            const Center(
+              child: Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator()),
+            )
+          else if (snap.hasError)
+            Text(friendlyError(snap.error!), style: const TextStyle(color: Ox.lightGray))
+          else if (items.isEmpty)
+            const Text('Sin cambios desde que se registró.', style: TextStyle(color: Ox.lightGray))
+          else
+            for (final c in items)
+              Card(
+                child: ListTile(
+                  dense: true,
+                  title: Text(
+                    '${c.who ?? 'Sistema'} · ${diaSemana(c.changedAt)}, ${c.changedAt.hour.toString().padLeft(2, '0')}:${c.changedAt.minute.toString().padLeft(2, '0')}',
+                  ),
+                  subtitle: Text(c.changes.isEmpty ? 'Cambio de fotos u otros datos' : c.changes.join('\n')),
+                ),
+              ),
+        ],
+      );
+    },
   );
 }

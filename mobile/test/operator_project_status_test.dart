@@ -47,7 +47,7 @@ void main() {
     await initializeDateFormatting('es');
   });
 
-  Future<void> open(WidgetTester t, String status) async {
+  Future<void> open(WidgetTester t, String status, {List<PayrollPeriod> periods = const []}) async {
     t.view.physicalSize = const Size(1200, 2400);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -62,7 +62,14 @@ void main() {
       assignments: [_assignment()],
       projects: {'p1': _project(status)},
       machines: {
-        'm1': Machine(id: 'm1', name: 'HWL', type: 'hincadora', status: 'en_proyecto', operatorDailyPay: 100, helperDailyPay: 50),
+        'm1': Machine(
+          id: 'm1',
+          name: 'HWL',
+          type: 'hincadora',
+          status: 'en_proyecto',
+          operatorDailyPay: 100,
+          helperDailyPay: 50,
+        ),
       },
       reports: [
         DailyReport.fromMap({
@@ -78,6 +85,7 @@ void main() {
       ],
       maintenance: [],
       people: {'a1': ('Joel', null)},
+      periods: periods,
     );
     await t.pumpWidget(
       MaterialApp(
@@ -100,7 +108,10 @@ void main() {
 
   VoidCallback? reportButton(WidgetTester t) => t
       .widget<ButtonStyleButton>(
-        find.ancestor(of: find.text('CORREGIR REPORTE DE HOY'), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton)),
+        find.ancestor(
+          of: find.text('CORREGIR REPORTE DE HOY'),
+          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+        ),
       )
       .onPressed;
 
@@ -129,6 +140,30 @@ void main() {
       expect(t.widget<ListTile>(find.byType(ListTile).first).onTap, isNull);
     });
   }
+
+  testWidgets('planilla cerrada: no se registra ni corrige ese día aunque el proyecto esté activo', (t) async {
+    final today = DateTime.now();
+    await open(
+      t,
+      'activo',
+      periods: [PayrollPeriod(id: 'q1', start: today.subtract(const Duration(days: 3)), end: today, status: 'pagado')],
+    );
+    expect(reportButton(t), isNull);
+    expect(find.textContaining('planilla'), findsOneWidget);
+    await t.tap(find.text('Historial'));
+    await t.pumpAndSettle();
+    expect(t.widget<ListTile>(find.byType(ListTile).first).onTap, isNull);
+  });
+
+  testWidgets('planilla abierta no bloquea nada', (t) async {
+    final today = DateTime.now();
+    await open(
+      t,
+      'activo',
+      periods: [PayrollPeriod(id: 'q1', start: today.subtract(const Duration(days: 3)), end: today, status: 'abierto')],
+    );
+    expect(reportButton(t), isNotNull);
+  });
 
   testWidgets('mantenimiento y combustible siguen disponibles', (t) async {
     await open(t, 'pausado');
