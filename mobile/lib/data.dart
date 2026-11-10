@@ -150,7 +150,9 @@ class Repo {
   static Future<void> createPeriod(DateTime start, DateTime end) =>
       db.from('payroll_periods').insert({'start_date': dateKey(start), 'end_date': dateKey(end)});
   static Future<void> deletePeriod(String id) => db.from('payroll_periods').delete().eq('id', id);
-  static Future<void> closePayroll(String id) => db.rpc('close_payroll', params: {'p_period': id});
+  /// [until]: último día que se paga (si el periodo aún no termina, el resto queda en un periodo nuevo).
+  static Future<void> closePayroll(String id, {DateTime? until}) =>
+      db.rpc('close_payroll', params: {'p_period': id, if (until != null) 'p_until': dateKey(until)});
   static Future<void> reopenPayroll(String id) => db.rpc('reopen_payroll', params: {'p_period': id});
 
   static Future<void> saveMachine(String? id, Map<String, dynamic> m) async {

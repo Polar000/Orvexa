@@ -469,7 +469,13 @@ class PeriodDetail extends StatelessWidget {
                 onPressed: rows.isEmpty
                     ? null
                     : () async {
-                        if (!await confirm(
+                        final today = dayOnly(DateTime.now());
+                        DateTime? until;
+                        if (dayOnly(per.end).isAfter(today)) {
+                          // Se paga antes de que termine el periodo: los días que faltan quedan abiertos.
+                          until = await _pickCloseDay(context, per, today);
+                          if (until == null) return;
+                        } else if (!await confirm(
                           context,
                           'Cerrar y marcar pagado',
                           'Se guardan los montos de ${rows.length} persona${rows.length == 1 ? '' : 's'} por ${quetzal(total)}. '
@@ -479,7 +485,7 @@ class PeriodDetail extends StatelessWidget {
                           return;
                         }
                         if (!context.mounted) return;
-                        if (await guard(context, () => Repo.closePayroll(per.id), ok: 'Planilla cerrada')) {
+                        if (await guard(context, () => Repo.closePayroll(per.id, until: until), ok: 'Planilla cerrada')) {
                           store.reload();
                         }
                       },
@@ -507,5 +513,36 @@ class PeriodDetail extends StatelessWidget {
         ),
       );
     },
+  );
+}
+
+/// Periodo que todavía no termina: pregunta hasta qué día se paga. Los días siguientes pasan a un
+/// periodo nuevo y abierto, así los operadores pueden seguir reportando.
+Future<DateTime?> _pickCloseDay(BuildContext context, PayrollPeriod per, DateTime today) {
+  final yesterday = today.subtract(const Duration(days: 1));
+  final canYesterday = !yesterday.isBefore(dayOnly(per.start));
+  return showDialog<DateTime>(
+    context: context,
+    builder: (c) => AlertDialog(
+      backgroundColor: Ox.graphite,
+      title: const Text('¿Hasta qué día se paga?'),
+      content: Text(
+        'Este periodo termina el ${fecha(per.end)}. Se paga solo hasta el día que elijas; '
+        'los días siguientes quedan en un periodo nuevo y abierto, y los operadores pueden seguir reportando.\n\n'
+        'Si hoy todavía se está trabajando, elige «Hasta ayer» para que el día de hoy entre en la siguiente planilla.',
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancelar')),
+        if (canYesterday)
+          TextButton(onPressed: () => Navigator.pop(c, yesterday), child: Text('Hasta ayer (${fechaCorta(yesterday)})')),
+        TextButton(
+          onPressed: () => Navigator.pop(c, today),
+          child: Text(
+            'Incluir hoy (${fechaCorta(today)})',
+            style: const TextStyle(color: Ox.yellow, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ],
+    ),
   );
 }
