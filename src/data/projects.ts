@@ -9,6 +9,8 @@ export interface ProjectItem {
   stats: { label: string; value: string }[];
   status: 'COMPLETED' | 'IN_PROGRESS' | 'SCHEDULED';
   imagePlaceholderColor: string;
+  /** Foto de referencia en public/images/site (ver photoCredits.ts). */
+  image?: string;
   machineryDeployed: string[];
 }
 
@@ -28,6 +30,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     status: 'COMPLETED',
     imagePlaceholderColor: '#15191C',
+    image: '/images/site/solar-park.jpg',
     machineryDeployed: ['Hincadora HWL600R', 'Excavadora EX-350', 'Bobcat BC-120']
   },
   {
@@ -45,6 +48,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     status: 'COMPLETED',
     imagePlaceholderColor: '#252B2F',
+    image: '/images/site/excavator-dusk.jpg',
     machineryDeployed: ['Excavadora EX-350', 'Retroexcavadora RX-480', 'Camiones Articulados']
   },
   {
@@ -62,6 +66,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     status: 'COMPLETED',
     imagePlaceholderColor: '#1A2126',
+    image: '/images/site/drilling-rig.jpg',
     machineryDeployed: ['Perforadora DR-800', 'Excavadora Support EX-350']
   },
   {
@@ -79,6 +84,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     status: 'IN_PROGRESS',
     imagePlaceholderColor: '#111518',
+    image: '/images/site/trench.jpg',
     machineryDeployed: ['Excavadoras Pesadas', 'Cargadores Frontales', 'Retroexcavadoras']
   }
 ];

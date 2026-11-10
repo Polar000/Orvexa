@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Layers, ShieldCheck, Sun, HardHat, Compass, Activity } from "lucide-react";
+import { SitePhoto } from "@/components/ui/SitePhoto";
 
 export function OrvexaWorldSection() {
   const [activeZone, setActiveZone] = useState<number>(0);
@@ -14,6 +15,7 @@ export function OrvexaWorldSection() {
       desc: "Flota pesada para la remoción acelerada de sobrecapas y acondicionamiento de terrenos.",
       icon: Layers,
       stats: "320,000 m³ / mes",
+      image: "/images/site/earthmoving-dusk.jpg",
       tag: "INFRAESTRUCTURA CIVIL"
     },
     {
@@ -23,6 +25,7 @@ export function OrvexaWorldSection() {
       desc: "Torres de perforación para estratos rocosos, anclajes de ladera y cimentaciones de viaductos y torres solares.",
       icon: Compass,
       stats: "35m Profundidad Máx",
+      image: "/images/site/drilling-rig.jpg",
       tag: "INGENIERÍA GEOTÉCNICA"
     },
     {
@@ -32,6 +35,7 @@ export function OrvexaWorldSection() {
       desc: "Hincado preciso de postes para rastreadores solares y apertura de microzanjas para cableado de media tensión.",
       icon: Sun,
       stats: "400–500 hincados / día",
+      image: "/images/site/solar-sunset.jpg",
       tag: "ENERGÍA RENOVABLE"
     },
     {
@@ -41,6 +45,7 @@ export function OrvexaWorldSection() {
       desc: "Central de monitoreo con diagnóstico CANbus preventivo y asistencia de auxilio mecánico en campo 24/7.",
       icon: Activity,
       stats: "< 4 Hours SLA",
+      image: "/images/site/loader-site.jpg",
       tag: "OPERACIÓN CONTINUA"
     }
   ];
@@ -65,6 +70,15 @@ export function OrvexaWorldSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* VISUAL INTERACTIVE SCENE CANVAS */}
           <div className="lg:col-span-7 bg-[#15191C] border border-[#252B2F] rounded-3xl p-8 min-h-[460px] relative flex flex-col justify-between overflow-hidden shadow-2xl bg-industrial-grid">
+            {/* FOTO DEL ESCENARIO */}
+            <SitePhoto
+              key={zones[activeZone].id}
+              src={zones[activeZone].image}
+              alt={zones[activeZone].title}
+              sizes="(min-width: 1024px) 58vw, 100vw"
+              className="animate-fadeIn"
+            />
+
             {/* Ambient Background Glow */}
             <div className="absolute -top-20 -right-20 w-64 h-64 bg-[#F5B800]/10 rounded-full blur-3xl" />
 

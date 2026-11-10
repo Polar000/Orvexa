@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { ArrowRight, CheckCircle2, Mail, MapPin, Phone, Send, ShieldCheck } from "lucide-react";
 import { MachineStage } from "@/components/ui/MachineStage";
 import { OrvexaSymbol, OrvexaWordmark } from "@/components/ui/OrvexaLogo";
+import { PHOTO_CREDITS } from "@/data/photoCredits";
 
 interface ContactProps {
   initialMachine?: string;
@@ -293,6 +294,27 @@ export function ContactSection({ initialMachine, isOpenModal, onCloseModal }: Co
             <span>THE POWER BEHIND THE PROJECT.</span>
           </div>
         </footer>
+
+        {/* CRÉDITOS DE FOTOS (las licencias CC BY / CC BY-SA lo exigen) */}
+        <p className="mt-6 text-[10px] leading-relaxed text-[#9BA2A6]/70 font-sans">
+          Fotos de obra de referencia vía Wikimedia Commons, con tinte de color:{" "}
+          {PHOTO_CREDITS.map((c, i) => (
+            <span key={c.file}>
+              {i > 0 && "; "}
+              <a href={c.source} target="_blank" rel="noopener noreferrer" className="underline hover:text-[#F5B800]">
+                {c.author}
+              </a>{" "}
+              ({c.licenseUrl ? (
+                <a href={c.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-[#F5B800]">
+                  {c.license}
+                </a>
+              ) : (
+                c.license
+              )})
+            </span>
+          ))}
+          .
+        </p>
       </div>
     </section>
   );

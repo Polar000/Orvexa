@@ -2,6 +2,7 @@
 
 import React, { useRef } from "react";
 import { ArrowLeft, ArrowRight, FolderGit2, MapPin, ShieldCheck, Tag } from "lucide-react";
+import { SitePhoto } from "@/components/ui/SitePhoto";
 import { PROJECTS, ProjectItem } from "@/data/projects";
 
 export function ProjectsSection() {
@@ -73,14 +74,21 @@ export function ProjectsSection() {
                   </span>
                 </div>
 
-                {/* MEDIA PLACEHOLDER / GRAPHIC CARD */}
+                {/* FOTO DEL PROYECTO */}
                 <div className="h-48 bg-[#15191C] border border-[#252B2F] rounded-2xl p-6 flex flex-col justify-end relative overflow-hidden group-hover:border-[#F5B800]/40 transition-colors">
-                  <div className="absolute top-4 right-4 flex items-center gap-1.5 px-3 py-1 bg-[#080A0B]/80 rounded text-[10px] font-mono text-[#9BA2A6]">
+                  {project.image && (
+                    <SitePhoto
+                      src={project.image}
+                      alt={project.title}
+                      sizes="(min-width: 1024px) 560px, (min-width: 640px) 480px, 320px"
+                    />
+                  )}
+                  <div className="absolute top-4 right-4 z-10 flex items-center gap-1.5 px-3 py-1 bg-[#080A0B]/80 rounded text-[10px] font-mono text-[#9BA2A6]">
                     <MapPin className="w-3.5 h-3.5 text-[#F5B800]" />
                     <span>{project.location}</span>
                   </div>
 
-                  <span className="text-xs font-mono text-[#F5B800] uppercase font-bold tracking-wider">
+                  <span className="relative text-xs font-mono text-[#F5B800] uppercase font-bold tracking-wider">
                     {project.type}
                   </span>
                 </div>
