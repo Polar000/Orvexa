@@ -66,10 +66,10 @@ export function SolarInfrastructureSection({ onQuoteClick }: SolarProps) {
             <div className="absolute bottom-4 left-4 right-4 bg-[#15191C]/90 border border-[#252B2F] p-4 rounded-xl backdrop-blur-md flex items-center justify-between">
               <div>
                 <span className="text-xs font-mono font-bold text-[#F5F6F3] uppercase block">
-                  HINCADORA AUTOMATIZADA SL-500
+                  HINCADORA SOLAR HWL600R
                 </span>
                 <span className="text-[10px] font-mono text-[#9BA2A6]">
-                  450 POSTES / DÍA | GPS RTK INTEGRADO
+                  400–500 HINCADOS POR DÍA
                 </span>
               </div>
               <Zap className="w-6 h-6 text-[#F5B800]" />

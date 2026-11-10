@@ -63,7 +63,7 @@ export default function Home() {
       <RentalSection onQuoteClick={(mName) => handleQuoteClick(mName)} />
 
       {/* Solar Energy Infrastructure */}
-      <SolarInfrastructureSection onQuoteClick={() => handleQuoteClick("Solución Solar SL-500")} />
+      <SolarInfrastructureSection onQuoteClick={() => handleQuoteClick("Hincadora solar HWL600R")} />
 
       {/* Civil & Heavy Construction Engineering */}
       <ConstructionSection />
