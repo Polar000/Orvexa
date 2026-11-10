@@ -24,9 +24,7 @@ export const metadata: Metadata = {
     locale: "es_ES",
     type: "website",
   },
-  icons: {
-    icon: "/favicon.svg",
-  },
+  // Íconos: archivos en src/app (favicon.ico, icon.svg, apple-icon.png), que Next.js agrega solo.
 };
 
 export default function RootLayout({
