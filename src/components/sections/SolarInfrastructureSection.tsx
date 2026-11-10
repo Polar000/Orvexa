@@ -34,8 +34,8 @@ export function SolarInfrastructureSection({ onQuoteClick }: SolarProps) {
 
             <div className="space-y-3">
               {[
-                "Hincado de perfiles con precisión GPS RTK centimetral (< 10mm)",
-                "Rendimiento comprobado de hasta 450 postes hincados por jornada",
+                "Hincado de perfiles con trazo topográfico y control de verticalidad en cada poste",
+                "Rendimiento de 400 a 500 hincados por jornada con la HWL600R",
                 "Apertura de microzanjas para cableado de media y baja tensión",
                 "Nivelación y compactación de vialidades internas de parque solar",
               ].map((item, idx) => (

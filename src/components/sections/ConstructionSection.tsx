@@ -8,7 +8,7 @@ export function ConstructionSection() {
     {
       code: "01",
       title: "MOVIMIENTO DE TIERRAS",
-      desc: "Remoción masiva de capote, nivelación topográfica con guía GPS y terraplenes de alta compacidad.",
+      desc: "Remoción masiva de capote, nivelación topográfica y terraplenes de alta compacidad.",
       metric: "150,000+ m³ / mes",
     },
     {

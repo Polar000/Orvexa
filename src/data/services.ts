@@ -19,13 +19,13 @@ export const SERVICES: ServiceItem[] = [
     shortDesc: 'Venta, configuración y despliegue de maquinaria de alta tonelada para proyectos críticos.',
     fullDesc: 'Proveemos maquinaria pesada lista para operar en condiciones severas. Todas nuestras unidades cuentan con mantenimiento preventivo certificado y sistemas de telemetría remota para optimizar el rendimiento por hora.',
     features: [
-      'Monitoreo satelital y de consumo diésel',
+      'Control de horómetro y consumo de diésel',
       'Operadores altamente capacitados y certificados',
       'Planes de contingencia y asistencia en sitio 24/7'
     ],
     metrics: [
       { label: 'Disponibilidad Operativa', value: '98.5%' },
-      { label: 'Telemetría', value: 'GPS & CANbus' }
+      { label: 'Mantenimiento', value: 'Preventivo' }
     ]
   },
   {
@@ -50,7 +50,7 @@ export const SERVICES: ServiceItem[] = [
     code: '03',
     title: 'EARTHMOVING',
     subtitle: 'Corte, nivelación y acondicionamiento masivo de terreno',
-    shortDesc: 'Movimiento de tierra masivo con control topográfico laser/GPS para cimentaciones de gran escala.',
+    shortDesc: 'Movimiento de tierra masivo con control topográfico para cimentaciones de gran escala.',
     fullDesc: 'Ejecutamos volúmenes masivos de excavación y terraplenes con tecnología de control de maquinaria en 3D. Logramos cotas milimétricas con velocidad sin precedentes.',
     features: [
       'Control volumétrico por escáner LIDAR',
@@ -102,7 +102,7 @@ export const SERVICES: ServiceItem[] = [
     title: 'SOLAR PROJECTS',
     subtitle: 'Adecuación e infraestructura para proyectos fotovoltaicos',
     shortDesc: 'Adecuación de terrenos, hincado de perfiles solares y zanjado automatizado.',
-    fullDesc: 'Especialistas en la fase de obra civil para parques solares de utilidad pública. Aceleramos los tiempos de hincado con maquinaria automatizada por GPS.',
+    fullDesc: 'Especialistas en la fase de obra civil para parques solares de utilidad pública. Aceleramos los tiempos de hincado con hincadoras HWL600R y operadores especializados.',
     features: [
       'Hincado automatizado de estructuras fotovoltaicas',
       'Apertura de zanjas para cableado de MT/BT',

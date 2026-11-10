@@ -11,7 +11,7 @@ export function OrvexaWorldSection() {
       id: "zone-1",
       code: "01 / EARTHMOVING & CUT",
       title: "Cortes & Movimiento de Tierra Masivo",
-      desc: "Flota pesada equipada con GPS de doble antena para la remoción acelerada de sobrecapas y acondicionamiento de terrenos.",
+      desc: "Flota pesada para la remoción acelerada de sobrecapas y acondicionamiento de terrenos.",
       icon: Layers,
       stats: "320,000 m³ / mes",
       tag: "INFRAESTRUCTURA CIVIL"
@@ -29,9 +29,9 @@ export function OrvexaWorldSection() {
       id: "zone-3",
       code: "03 / SOLAR PARK SETUP",
       title: "Adecuación para Huertos Fotovoltaicos",
-      desc: "Hincado centimetral de postes para rastreadores solares y apertura de microzanjas para cableado de media tensión.",
+      desc: "Hincado preciso de postes para rastreadores solares y apertura de microzanjas para cableado de media tensión.",
       icon: Sun,
-      stats: "450 Postes / día",
+      stats: "400–500 hincados / día",
       tag: "ENERGÍA RENOVABLE"
     },
     {

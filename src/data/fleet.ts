@@ -37,7 +37,7 @@ export const FLEET_CATALOG: EquipmentItem[] = [
     categoryLabel: 'Infraestructura Solar & Hincado',
     tagline: 'Hincado de alta velocidad y precisión milimétrica para proyectos solares fotovoltaicos.',
     powerRating: 'POWER / 01',
-    description: 'Equipo especializado de última generación con chasis de orugas de alta estabilidad, torre hidráulica articulada y sistema de posicionamiento de alta precisión para la instalación masiva de perfiles y estructuras de soporte en parques solares.',
+    description: 'Equipo especializado de última generación con chasis de orugas de alta estabilidad y torre hidráulica articulada para la instalación masiva de perfiles y estructuras de soporte en parques solares.',
     detailedSpecs: [
       { label: 'Modelo', value: 'HWL600R' },
       { label: 'Peso Operativo', value: '6,200 kg' },

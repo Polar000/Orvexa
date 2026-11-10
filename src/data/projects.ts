@@ -28,7 +28,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     status: 'COMPLETED',
     imagePlaceholderColor: '#15191C',
-    machineryDeployed: ['Hincadora SL-500', 'Excavadora EX-350', 'Bobcat BC-120']
+    machineryDeployed: ['Hincadora HWL600R', 'Excavadora EX-350', 'Bobcat BC-120']
   },
   {
     id: 'proj-02',
@@ -94,7 +94,7 @@ export const BRAND_STANDARDS = [
     code: '02',
     title: 'PRECISION',
     sub: 'Operaciones orientadas a resultados.',
-    desc: 'Sistemas de guía láser y GPS de nivel milimétrico para optimizar consumos de diésel y tiempos de ciclo de trabajo.'
+    desc: 'Operadores con experiencia y trazo topográfico en campo para optimizar consumos de diésel y tiempos de ciclo de trabajo.'
   },
   {
     code: '03',
