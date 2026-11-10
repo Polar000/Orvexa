@@ -1,11 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Canvas } from "@react-three/fiber";
 import { ArrowRight, CheckCircle2, Mail, MapPin, Phone, Send, ShieldCheck } from "lucide-react";
-import { Fleet3DMachinery } from "@/components/3d/Fleet3DMachinery";
-import { IndustrialTerrain } from "@/components/3d/IndustrialTerrain";
-import { WebGLErrorBoundary } from "@/components/3d/WebGLErrorBoundary";
+import { MachineStage } from "@/components/ui/MachineStage";
 import { OrvexaSymbol, OrvexaWordmark } from "@/components/ui/OrvexaLogo";
 
 interface ContactProps {
@@ -35,7 +32,7 @@ export function ContactSection({ initialMachine, isOpenModal, onCloseModal }: Co
   return (
     <section id="contacto" className="relative w-full bg-[#080A0B] py-28 border-t border-[#252B2F]/60 overflow-hidden">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
-        {/* SPECTACULAR 3D BACKGROUND CLOSING HERO */}
+        {/* CIERRE CON LA FOTO DE LA HINCADORA */}
         <div className="relative bg-[#15191C] border border-[#252B2F] rounded-3xl p-8 lg:p-12 mb-16 overflow-hidden shadow-2xl">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* TEXT LEFT */}
@@ -61,33 +58,11 @@ export function ContactSection({ initialMachine, isOpenModal, onCloseModal }: Co
               </div>
             </div>
 
-            {/* DRAMATIC DARK 3D MACHINE VIEWPORT */}
+            {/* FOTO DE LA HINCADORA */}
             <div className="lg:col-span-6 relative h-[320px] bg-[#080A0B] border border-[#252B2F] rounded-2xl overflow-hidden">
-              <WebGLErrorBoundary>
-                <Canvas
-                  shadows
-                  camera={{ position: [0, 2, 5.5], fov: 45 }}
-                  gl={{ antialias: true, alpha: false }}
-                >
-                  <color attach="background" args={["#080A0B"]} />
-                  <fog attach="fog" args={["#080A0B", 4, 14]} />
-
-                  <ambientLight intensity={0.2} />
-                  {/* Dramatic Yellow Industrial Spotlight in the Dark */}
-                  <spotLight
-                    position={[3, 5, 4]}
-                    intensity={6.0}
-                    color="#F5B800"
-                    angle={0.6}
-                    penumbra={0.9}
-                    castShadow
-                  />
-                  <pointLight position={[-3, 2, -2]} intensity={1.5} color="#FFD23F" />
-
-                  <Fleet3DMachinery type="solar_rig" colorAccent="#F5B800" />
-                  <IndustrialTerrain showSolarPanels={true} />
-                </Canvas>
-              </WebGLErrorBoundary>
+              <div className="absolute inset-0 p-6 pb-10">
+                <MachineStage src="/images/fleet/hwl600r.png" alt="Hincadora solar HWL600R de Orvexa" sizes="(min-width: 1024px) 45vw, 100vw" />
+              </div>
 
               <div className="absolute bottom-3 left-3 bg-[#15191C]/80 px-3 py-1 rounded text-[10px] font-mono text-[#F5B800] border border-[#252B2F]">
                 ORVEXA HWL600R SPOTLIGHT

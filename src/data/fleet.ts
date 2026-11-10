@@ -21,8 +21,9 @@ export interface EquipmentItem {
   bucketCapacity?: string;
   maxDrillDepth?: string;
   featured: boolean;
-  model3DType: 'solar_rig' | 'bobcat' | 'excavator';
   image?: string;
+  /** La foto viene sobre fondo negro (no transparente). */
+  imageOnBlack?: boolean;
 }
 
 export const FLEET_CATALOG: EquipmentItem[] = [
@@ -54,14 +55,14 @@ export const FLEET_CATALOG: EquipmentItem[] = [
     availability: 'IMMEDIATE',
     operatingWeight: '6.2 Tn',
     enginePower: '95 HP',
-    featured: true,
-    model3DType: 'solar_rig'
+    featured: true
   },
   {
     id: 'orvexa-bobcat-s650',
     slug: 'minicargador-bobcat',
     name: 'MINICARGADOR BOBCAT COMPACT',
     image: '/images/fleet/bobcat.png',
+    imageOnBlack: true,
     code: 'BOBCAT TURBO',
     category: 'bobcat',
     categoryLabel: 'Cargadores Compactos & Nivelación',
@@ -85,7 +86,6 @@ export const FLEET_CATALOG: EquipmentItem[] = [
     operatingWeight: '3.8 Tn',
     enginePower: '74 HP',
     bucketCapacity: '0.65 m³',
-    featured: true,
-    model3DType: 'bobcat'
+    featured: true
   }
 ];

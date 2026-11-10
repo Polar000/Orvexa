@@ -38,10 +38,10 @@ export default function Home() {
       {/* Glassmorphic Responsive Navbar */}
       <Navbar onQuoteClick={() => handleQuoteClick()} />
 
-      {/* Hero Section with Interactive 3D Canvas */}
+      {/* Portada con la foto de la hincadora */}
       <HeroSection onQuoteClick={() => handleQuoteClick()} />
 
-      {/* 3D Fleet Showroom */}
+      {/* Flota: fotos y fichas técnicas */}
       <FleetShowroomSection
         onSelectMachine={(machine) => setSelectedMachine(machine)}
         onQuoteClick={() => handleQuoteClick(selectedMachine.name)}
@@ -74,7 +74,7 @@ export default function Home() {
       {/* The ORVEXA Standard ("Built Different") */}
       <BrandStandardSection />
 
-      {/* Closing 3D Contact Section & Industrial Quote Panel */}
+      {/* Cierre: contacto y cotización */}
       <ContactSection initialMachine={quoteTargetMachine || selectedMachine.name} />
     </main>
   );

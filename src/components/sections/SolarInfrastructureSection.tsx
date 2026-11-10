@@ -1,11 +1,8 @@
 "use client";
 
 import React from "react";
-import { Canvas } from "@react-three/fiber";
 import { ArrowRight, CheckCircle2, Sun, Zap } from "lucide-react";
-import { Fleet3DMachinery } from "@/components/3d/Fleet3DMachinery";
-import { IndustrialTerrain } from "@/components/3d/IndustrialTerrain";
-import { WebGLErrorBoundary } from "@/components/3d/WebGLErrorBoundary";
+import { MachineStage } from "@/components/ui/MachineStage";
 
 interface SolarProps {
   onQuoteClick: () => void;
@@ -60,26 +57,11 @@ export function SolarInfrastructureSection({ onQuoteClick }: SolarProps) {
             </div>
           </div>
 
-          {/* 3D SOLAR FIELD CANVAS */}
+          {/* FOTO DE LA HINCADORA */}
           <div className="lg:col-span-6 relative bg-[#080A0B] border border-[#252B2F] rounded-3xl min-h-[460px] overflow-hidden shadow-2xl">
-            <WebGLErrorBoundary>
-              <Canvas
-                shadows
-                camera={{ position: [0, 2, 6], fov: 45 }}
-                gl={{ antialias: true, alpha: false }}
-              >
-                <color attach="background" args={["#080A0B"]} />
-                <fog attach="fog" args={["#080A0B", 5, 16]} />
-
-                <ambientLight intensity={0.5} />
-                <directionalLight position={[8, 10, 5]} intensity={2.2} castShadow />
-                <spotLight position={[-4, 6, -2]} intensity={3.5} color="#F5B800" angle={0.5} />
-
-                {/* Solar Rig + Solar Panel Terrain Props */}
-                <Fleet3DMachinery type="solar_rig" colorAccent="#F5B800" />
-                <IndustrialTerrain showSolarPanels={true} />
-              </Canvas>
-            </WebGLErrorBoundary>
+            <div className="absolute inset-0 p-8 pb-28">
+              <MachineStage src="/images/fleet/hwl600r.png" alt="Hincadora solar HWL600R de Orvexa" sizes="(min-width: 1024px) 45vw, 100vw" />
+            </div>
 
             <div className="absolute bottom-4 left-4 right-4 bg-[#15191C]/90 border border-[#252B2F] p-4 rounded-xl backdrop-blur-md flex items-center justify-between">
               <div>

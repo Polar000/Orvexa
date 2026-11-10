@@ -1,68 +1,26 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Canvas } from "@react-three/fiber";
+import React from "react";
 import { ArrowRight, ChevronDown, Cpu, Zap } from "lucide-react";
-import { Fleet3DMachinery } from "@/components/3d/Fleet3DMachinery";
-import { IndustrialTerrain } from "@/components/3d/IndustrialTerrain";
-import { WebGLErrorBoundary } from "@/components/3d/WebGLErrorBoundary";
+import { MachineStage } from "@/components/ui/MachineStage";
 
 interface HeroSectionProps {
   onQuoteClick: () => void;
 }
 
 export function HeroSection({ onQuoteClick }: HeroSectionProps) {
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      const x = (e.clientX / window.innerWidth) * 2 - 1;
-      const y = -(e.clientY / window.innerHeight) * 2 + 1;
-      setMousePos({ x, y });
-    };
-
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
-
   return (
     <section className="relative w-full min-h-screen bg-[#080A0B] flex flex-col justify-between overflow-hidden pt-28 pb-12">
-      {/* BACKGROUND 3D CANVAS EXPERIENCE */}
+      {/* FOTO DE LA HINCADORA (escritorio) */}
       <div className="absolute inset-0 z-0">
-        <WebGLErrorBoundary>
-          <Canvas
-            shadows
-            camera={{ position: [0, 2.2, 7.5], fov: 42 }}
-            gl={{ antialias: true, alpha: false }}
-          >
-            <color attach="background" args={["#080A0B"]} />
-            <fog attach="fog" args={["#080A0B", 8, 22]} />
-
-            {/* Cinematic Lighting Setup */}
-            <ambientLight intensity={0.4} />
-            <directionalLight
-              position={[8, 12, 6]}
-              intensity={2.2}
-              color="#FFFFFF"
-              castShadow
-              shadow-mapSize-width={1024}
-              shadow-mapSize-height={1024}
-            />
-            {/* Industrial Yellow Spotlight Accent */}
-            <spotLight
-              position={[-6, 8, -4]}
-              intensity={4.5}
-              color="#F5B800"
-              angle={0.6}
-              penumbra={0.8}
-            />
-            <pointLight position={[0, 4, 2]} intensity={1.5} color="#FFD23F" />
-
-            {/* 3D Main Scene Content featuring Hincadora HWL600R */}
-            <Fleet3DMachinery type="solar_rig" colorAccent="#F5B800" />
-            <IndustrialTerrain showSolarPanels={true} />
-          </Canvas>
-        </WebGLErrorBoundary>
+        <div className="hidden lg:block absolute right-[3%] top-[12%] bottom-[14%] w-[46%] max-w-[760px]">
+          <MachineStage
+            src="/images/fleet/hwl600r.png"
+            alt="Hincadora solar HWL600R de Orvexa"
+            sizes="(min-width: 1024px) 46vw, 1px"
+            preload
+          />
+        </div>
 
         {/* Ambient Dark Gradient Overlays for Readability */}
         <div className="absolute inset-0 bg-gradient-to-t from-[#080A0B] via-transparent to-[#080A0B]/80 pointer-events-none" />
@@ -112,6 +70,11 @@ export function HeroSection({ onQuoteClick }: HeroSectionProps) {
             >
               <span>SOLICITAR COTIZACIÓN</span>
             </button>
+          </div>
+
+          {/* FOTO DE LA HINCADORA (celular y tablet) */}
+          <div className="lg:hidden relative h-72 sm:h-96">
+            <MachineStage src="/images/fleet/hwl600r.png" alt="Hincadora solar HWL600R de Orvexa" sizes="(min-width: 1024px) 1px, 90vw" />
           </div>
         </div>
       </div>
