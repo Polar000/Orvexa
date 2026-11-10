@@ -18,6 +18,7 @@ y centrado, sin tocar la O. Robusta, precisa, confiable.
 | `orvexa-symbol-small.svg` | **De 32 px para abajo y en bordado pequeño:** aberturas y pilote más anchos |
 | `orvexa-symbol-black.svg` / `-white.svg` / `-mono-f5b800.svg` | Una tinta (vinil, serigrafía, grabado) |
 | `orvexa-symbol-app-icon.svg` | Ícono de la app: símbolo amarillo sobre cuadro negro |
+| `orvexa-favicon.svg` | Favicon: símbolo amarillo sobre cuadro negro redondeado (se ve en pestañas claras y oscuras) |
 | `orvexa-wordmark.svg` | Solo el nombre |
 
 La versión `-on-dark` es un poco más delgada a propósito: el amarillo sobre negro se ve más grueso de lo que es.
@@ -51,7 +52,7 @@ La versión `-on-dark` es un poco más delgada a propósito: el amarillo sobre n
 
 ## Web e íconos (`web/`)
 
-`favicon.ico`, `favicon.svg`, íconos PNG (16, 32, 48, 180, 192, 512 y maskable) y `site.webmanifest`.
+`favicon.ico`, `favicon.svg` (amarillo sobre cuadro negro), íconos PNG (16, 32, 48, 180, 192, 512 y maskable) y `site.webmanifest`.
 Las etiquetas para el `<head>` están en `head-snippet.html`.
 
 ## Pendiente

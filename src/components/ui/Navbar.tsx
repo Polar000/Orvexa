@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Menu, X, Shield } from "lucide-react";
+import { OrvexaSymbol, OrvexaWordmark } from "@/components/ui/OrvexaLogo";
 
 interface NavbarProps {
   onQuoteClick: () => void;
@@ -40,15 +41,11 @@ export function Navbar({ onQuoteClick }: NavbarProps) {
         {/* LOGO */}
         <Link href="/" className="flex items-center gap-3 group">
           <div className="w-10 h-10 bg-[#080A0B] border border-[#F5B800]/40 rounded-lg flex items-center justify-center group-hover:border-[#F5B800] transition-colors duration-300 yellow-glow">
-            <span className="font-heading font-black text-[#F5B800] text-xl tracking-tighter">
-              O
-            </span>
+            <OrvexaSymbol className="w-7 h-7 text-[#F5B800]" />
           </div>
-          <div className="flex flex-col">
-            <span className="font-heading font-extrabold text-2xl tracking-widest text-[#F5F6F3] group-hover:text-[#F5B800] transition-colors duration-300">
-              ORVEXA
-            </span>
-            <span className="text-[9px] font-mono tracking-widest text-[#9BA2A6] uppercase -mt-1">
+          <div className="flex flex-col gap-1.5">
+            <OrvexaWordmark className="h-[18px] w-[118px] text-[#F5F6F3] group-hover:text-[#F5B800] transition-colors duration-300" />
+            <span className="text-[9px] font-mono tracking-widest text-[#9BA2A6] uppercase">
               HEAVY MACHINERY & INFRASTRUCTURE
             </span>
           </div>

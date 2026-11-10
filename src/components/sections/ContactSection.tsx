@@ -6,6 +6,7 @@ import { ArrowRight, CheckCircle2, Mail, MapPin, Phone, Send, ShieldCheck } from
 import { Fleet3DMachinery } from "@/components/3d/Fleet3DMachinery";
 import { IndustrialTerrain } from "@/components/3d/IndustrialTerrain";
 import { WebGLErrorBoundary } from "@/components/3d/WebGLErrorBoundary";
+import { OrvexaSymbol, OrvexaWordmark } from "@/components/ui/OrvexaLogo";
 
 interface ContactProps {
   initialMachine?: string;
@@ -309,7 +310,8 @@ export function ContactSection({ initialMachine, isOpenModal, onCloseModal }: Co
         {/* FOOTER CREDITS & FOOTNOTE */}
         <footer className="mt-24 pt-8 border-t border-[#252B2F] flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-mono text-[#9BA2A6]">
           <div className="flex items-center gap-2">
-            <span className="font-extrabold text-[#F5F6F3] font-heading text-lg tracking-widest">ORVEXA</span>
+            <OrvexaSymbol className="w-5 h-5 text-[#F5B800]" />
+            <OrvexaWordmark className="h-3.5 w-[92px] text-[#F5F6F3] mr-1" />
             <span>© ORVEXA INFRASTRUCTURE & HEAVY MACHINERY. ALL RIGHTS RESERVED.</span>
           </div>
           <div className="flex gap-6">
