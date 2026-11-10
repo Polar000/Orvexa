@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Menu, X, Shield } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { OrvexaSymbol, OrvexaWordmark } from "@/components/ui/OrvexaLogo";
 
 interface NavbarProps {
@@ -24,7 +24,7 @@ export function Navbar({ onQuoteClick }: NavbarProps) {
   const navLinks = [
     { label: "MAQUINARIA", href: "#maquinaria" },
     { label: "SERVICIOS", href: "#servicios" },
-    { label: "PROYECTOS", href: "#proyectos" },
+    { label: "CÓMO TRABAJAMOS", href: "#proceso" },
     { label: "NOSOTROS", href: "#nosotros" },
     { label: "CONTACTO", href: "#contacto" },
   ];
@@ -46,7 +46,7 @@ export function Navbar({ onQuoteClick }: NavbarProps) {
           <div className="flex flex-col gap-1.5">
             <OrvexaWordmark className="h-[18px] w-[118px] text-[#F5F6F3] group-hover:text-[#F5B800] transition-colors duration-300" />
             <span className="text-[9px] font-mono tracking-widest text-[#9BA2A6] uppercase">
-              HEAVY MACHINERY & INFRASTRUCTURE
+              HINCADO SOLAR Y MAQUINARIA
             </span>
           </div>
         </Link>
@@ -80,7 +80,7 @@ export function Navbar({ onQuoteClick }: NavbarProps) {
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           className="lg:hidden p-2 text-[#F5F6F3] hover:text-[#F5B800] transition-colors"
-          aria-label="Toggle Navigation Menu"
+          aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
         >
           {mobileMenuOpen ? <X className="w-7 h-7" /> : <Menu className="w-7 h-7" />}
         </button>

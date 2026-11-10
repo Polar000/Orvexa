@@ -17,27 +17,27 @@ export function SolarInfrastructureSection({ onQuoteClick }: SolarProps) {
           <div className="lg:col-span-6 space-y-8">
             <div className="space-y-3">
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#252B2F] border border-[#F5B800]/30 rounded text-[10px] font-mono tracking-widest text-[#F5B800] uppercase font-bold">
-                <Sun className="w-3.5 h-3.5" /> DIVISION DE INFRAESTRUCTURA SOLAR
+                <Sun className="w-3.5 h-3.5" /> HINCADO SOLAR
               </div>
               <h2 className="font-heading text-5xl sm:text-7xl font-extrabold text-[#F5F6F3] uppercase tracking-tighter leading-none">
-                BUILDING THE <br />
+                LA BASE DE <br />
+                TU PARQUE <br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F5B800] to-[#FFD23F]">
-                  ENERGY
-                </span> <br />
-                INFRASTRUCTURE.
+                  SOLAR.
+                </span>
               </h2>
             </div>
 
             <p className="text-base sm:text-lg text-[#9BA2A6] font-sans font-light leading-relaxed">
-              Maquinaria de alta precisión y capacidad operativa para proyectos de energía fotovoltaica a gran escala. Acondicionamiento de terreno, zanjado automatizado e hincado centimetral.
+              Hincamos los perfiles que sostienen los paneles, siguiendo el trazo de tu proyecto. Ponemos la máquina, el operador y el ayudante, y te damos el avance de cada día.
             </p>
 
             <div className="space-y-3">
               {[
-                "Hincado de perfiles con trazo topográfico y control de verticalidad en cada poste",
-                "Rendimiento de 400 a 500 hincados por jornada con la HWL600R",
-                "Apertura de microzanjas para cableado de media y baja tensión",
-                "Nivelación y compactación de vialidades internas de parque solar",
+                "Hincado de perfiles para estructuras fijas y trackers",
+                "De 400 a 500 hincados por jornada con la HWL600R",
+                "Registro diario de hincados por máquina, con fotos",
+                "Nivelación y limpieza del terreno con Bobcat",
               ].map((item, idx) => (
                 <div key={idx} className="flex items-start gap-3">
                   <CheckCircle2 className="w-5 h-5 text-[#F5B800] shrink-0 mt-0.5" />
@@ -51,7 +51,7 @@ export function SolarInfrastructureSection({ onQuoteClick }: SolarProps) {
                 onClick={onQuoteClick}
                 className="inline-flex items-center gap-3 px-8 py-4 bg-[#F5B800] hover:bg-[#FFD23F] text-[#080A0B] font-mono font-bold text-xs uppercase tracking-widest rounded transition-all duration-300 shadow-xl"
               >
-                <span>CONOCER SOLUCIONES SOLARES</span>
+                <span>COTIZAR HINCADO</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

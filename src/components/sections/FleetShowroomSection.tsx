@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowRight, CheckCircle2, Cpu, ShieldCheck, Zap } from "lucide-react";
+import { ArrowRight, CheckCircle2, Cpu, HardHat } from "lucide-react";
 import { FLEET_CATALOG, EquipmentItem } from "@/data/fleet";
 import { MachineStage } from "@/components/ui/MachineStage";
 
@@ -23,10 +23,10 @@ export function FleetShowroomSection({ onSelectMachine, onQuoteClick }: FleetSec
               <Cpu className="w-3.5 h-3.5" /> NUESTRA FLOTA
             </div>
             <h2 className="font-heading text-5xl sm:text-7xl font-extrabold text-[#F5F6F3] uppercase tracking-tighter">
-              THE FLEET
+              LA FLOTA
             </h2>
             <p className="text-base sm:text-lg text-[#9BA2A6] max-w-xl font-sans font-light">
-              Equipos preparados para trabajos pesados que no pueden detenerse. Selecciona cada unidad para ver su ficha técnica.
+              Máquinas propias, cada una con su operador. Elige una para ver su ficha técnica.
             </p>
           </div>
 
@@ -62,7 +62,6 @@ export function FleetShowroomSection({ onSelectMachine, onQuoteClick }: FleetSec
                   src={activeMachine.image}
                   alt={activeMachine.name}
                   sizes="(min-width: 1024px) 56vw, 100vw"
-                  onBlack={activeMachine.imageOnBlack}
                 />
               </div>
             )}
@@ -80,14 +79,8 @@ export function FleetShowroomSection({ onSelectMachine, onQuoteClick }: FleetSec
                 <span className="text-xs font-mono tracking-widest text-[#F5B800] uppercase font-bold">
                   {activeMachine.categoryLabel}
                 </span>
-                <span
-                  className={`text-[10px] font-mono tracking-widest uppercase font-bold px-2.5 py-1 rounded border ${
-                    activeMachine.availability === "IMMEDIATE"
-                      ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                      : "bg-amber-500/10 text-amber-400 border-amber-500/30"
-                  }`}
-                >
-                  DISPONIBILIDAD: {activeMachine.availability === "IMMEDIATE" ? "INMEDIATA" : "EN OPERACIÓN"}
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono tracking-widest uppercase font-bold px-2.5 py-1 rounded border bg-[#F5B800]/10 text-[#F5B800] border-[#F5B800]/30">
+                  <HardHat className="w-3 h-3" /> CON OPERADOR
                 </span>
               </div>
 
@@ -103,7 +96,7 @@ export function FleetShowroomSection({ onSelectMachine, onQuoteClick }: FleetSec
               {/* TECHNICAL SPECIFICATIONS GRID */}
               <div className="space-y-3 pt-2">
                 <span className="text-xs font-mono text-[#F5F6F3] font-bold uppercase tracking-wider block">
-                  ESPECIFICACIONES TÉCNICAS:
+                  FICHA TÉCNICA
                 </span>
                 <div className="grid grid-cols-2 gap-3">
                   {activeMachine.detailedSpecs.map((spec, i) => (
@@ -125,7 +118,7 @@ export function FleetShowroomSection({ onSelectMachine, onQuoteClick }: FleetSec
               {/* APPLICATIONS LIST */}
               <div className="space-y-2">
                 <span className="text-xs font-mono text-[#F5F6F3] font-bold uppercase tracking-wider block">
-                  APLICACIONES CLAVE:
+                  PARA QUÉ LA USAMOS
                 </span>
                 <ul className="space-y-1.5">
                   {activeMachine.applications.map((app, i) => (
@@ -144,7 +137,7 @@ export function FleetShowroomSection({ onSelectMachine, onQuoteClick }: FleetSec
                 onClick={onQuoteClick}
                 className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 bg-[#F5B800] hover:bg-[#FFD23F] text-[#080A0B] font-mono font-bold text-xs uppercase tracking-widest rounded transition-all duration-300 shadow-lg"
               >
-                <span>SOLICITAR INFORMACIÓN DE {activeMachine.code}</span>
+                <span>COTIZAR CON {activeMachine.code}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

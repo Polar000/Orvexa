@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ArrowRight, ChevronDown, Cpu, Zap } from "lucide-react";
+import { ArrowRight, ChevronDown, Zap } from "lucide-react";
 import { MachineStage } from "@/components/ui/MachineStage";
 
 interface HeroSectionProps {
@@ -34,7 +34,7 @@ export function HeroSection({ onQuoteClick }: HeroSectionProps) {
           <div className="inline-flex items-center gap-3 px-4 py-2 bg-[#15191C]/90 border border-[#F5B800]/40 rounded-full backdrop-blur-md">
             <span className="w-2 h-2 rounded-full bg-[#F5B800] animate-ping" />
             <span className="text-[11px] font-mono tracking-widest text-[#F5B800] uppercase font-bold">
-              ORVEXA / HINCADORA HWL600R, BOBCAT & SERVICIOS
+              HINCADO SOLAR / BOBCAT / ALQUILER CON OPERADOR
             </span>
           </div>
 
@@ -50,14 +50,14 @@ export function HeroSection({ onQuoteClick }: HeroSectionProps) {
 
           {/* SUBTEXT */}
           <p className="text-lg sm:text-xl text-[#9BA2A6] max-w-xl font-sans font-light leading-relaxed">
-            Especialistas en hincado solar fotovoltaico con Hincadora HWL600R, minicargador Bobcat y prestaci&#243;n integral de servicios de infraestructura y construcci&#243;n.
+            Hincamos perfiles para parques solares con nuestra hincadora HWL600R y preparamos el terreno con Bobcat. Trabajamos con operadores propios y cobramos por hincado o por d&#237;a.
           </p>
 
           {/* BUTTONS */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-4">
             <a
               href="#maquinaria"
-              data-cursor="EXPLORE"
+              data-cursor="VER"
               className="group inline-flex items-center justify-center gap-3 px-8 py-4 bg-[#F5B800] hover:bg-[#FFD23F] text-[#080A0B] font-mono font-bold text-xs uppercase tracking-widest rounded transition-all duration-300 transform hover:-translate-y-0.5 shadow-xl hover:shadow-[#F5B800]/30"
             >
               <span>VER EQUIPOS Y SERVICIOS</span>
@@ -84,10 +84,10 @@ export function HeroSection({ onQuoteClick }: HeroSectionProps) {
         <div className="flex items-center gap-6 text-xs font-mono text-[#9BA2A6]">
           <span className="flex items-center gap-2">
             <Zap className="w-4 h-4 text-[#F5B800]" />
-            HINCADO SOLAR HWL600R & BOBCAT COMPACT
+            HINCADORA HWL600R Y BOBCAT CON OPERADOR
           </span>
           <span className="hidden sm:inline text-[#252B2F]">|</span>
-          <span className="hidden sm:inline">PRESTACIÓN DE SERVICIOS INDUSTRIALES</span>
+          <span className="hidden sm:inline">COBRO POR HINCADO O POR DÍA</span>
         </div>
 
         {/* SCROLL INDICATOR */}
@@ -95,7 +95,7 @@ export function HeroSection({ onQuoteClick }: HeroSectionProps) {
           href="#maquinaria"
           className="flex items-center gap-2 text-xs font-mono text-[#9BA2A6] hover:text-[#F5B800] transition-colors tracking-widest uppercase group"
         >
-          <span>SCROLL TO EXPLORE</span>
+          <span>VER MÁS</span>
           <ChevronDown className="w-4 h-4 text-[#F5B800] animate-bounce" />
         </a>
       </div>

@@ -2,26 +2,24 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ORVEXA | Maquinaria Pesada, Construcción e Infraestructura",
+  title: "Orvexa | Hincado solar y maquinaria con operador",
   description:
-    "Maquinaria pesada, alquiler de equipos, construcción, perforación, movimiento de tierras y soluciones para proyectos solares.",
+    "Hincado de perfiles para parques solares con hincadora HWL600R, trabajos con Bobcat y alquiler de maquinaria con operador. Cobro por hincado o por día.",
   keywords: [
-    "Maquinaria Pesada",
-    "Construcción",
-    "Alquiler de Maquinaria",
-    "Perforación",
-    "Proyectos Solares",
-    "Movimiento de Tierras",
-    "ORVEXA",
+    "Hincado solar",
+    "Hincadora",
+    "Parques solares",
+    "Bobcat",
+    "Alquiler de maquinaria con operador",
+    "Orvexa",
   ],
-  authors: [{ name: "ORVEXA Infrastructure Tech" }],
+  authors: [{ name: "Orvexa" }],
   openGraph: {
-    title: "ORVEXA | Maquinaria Pesada, Construcción e Infraestructura",
+    title: "Orvexa | Hincado solar y maquinaria con operador",
     description:
-      "THE POWER BEHIND THE PROJECT. Soluciones de alta ingeniería para proyectos de gran escala.",
-    url: "https://orvexa.com",
-    siteName: "ORVEXA",
-    locale: "es_ES",
+      "Hincado de perfiles para parques solares, trabajos con Bobcat y alquiler de maquinaria con operador.",
+    siteName: "Orvexa",
+    locale: "es_GT",
     type: "website",
   },
   // Íconos: archivos en src/app (favicon.ico, icon.svg, apple-icon.png), que Next.js agrega solo.
