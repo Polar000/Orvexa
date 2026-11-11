@@ -310,7 +310,8 @@ pw.Widget _box(String label, String value) => pw.Expanded(
 /// Avance de la planta: totales contra lo que falta, por grupo y por día.
 Future<Uint8List> plantProgressPdf(PlantSummary s) async {
   final p = s.data.plant;
-  final doc = pw.Document(title: 'Avance ${p.name}', author: 'ORVEXA');
+  // Sin marca de Orvexa: este informe lo manda el encargado.
+  final doc = pw.Document(title: 'Avance ${p.name}');
   pw.Widget cell(String t, {bool bold = false, bool right = false}) => pw.Padding(
     padding: const pw.EdgeInsets.symmetric(vertical: 4, horizontal: 4),
     child: pw.Text(
@@ -332,15 +333,35 @@ Future<Uint8List> plantProgressPdf(PlantSummary s) async {
       pageFormat: PdfPageFormat.letter,
       margin: const pw.EdgeInsets.all(40),
       header: (c) => c.pageNumber == 1
-          ? _header(
-              'AVANCE DE PLANTA',
-              '${p.name} · ${s.firstDay == null ? 'sin registros' : 'del ${fecha(s.firstDay)} al ${fecha(s.generatedAt)}'}',
+          ? pw.Container(
+              padding: const pw.EdgeInsets.only(bottom: 10),
+              decoration: const pw.BoxDecoration(
+                border: pw.Border(bottom: pw.BorderSide(color: _dark, width: 1.5)),
+              ),
+              child: pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.end,
+                children: [
+                  pw.Expanded(
+                    child: pw.Text(p.name, style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+                  ),
+                  pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.end,
+                    children: [
+                      pw.Text('AVANCE DE PLANTA', style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
+                      pw.Text(
+                        s.firstDay == null ? 'Sin registros' : 'Del ${fecha(s.firstDay)} al ${fecha(s.generatedAt)}',
+                        style: const pw.TextStyle(fontSize: 9, color: _gray),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             )
           : pw.SizedBox(),
       footer: (c) => pw.Align(
         alignment: pw.Alignment.centerRight,
         child: pw.Text(
-          'Generado el ${fecha(s.generatedAt)} con ORVEXA Operaciones · página ${c.pageNumber} de ${c.pagesCount}',
+          'Generado el ${fecha(s.generatedAt)} · página ${c.pageNumber} de ${c.pagesCount}',
           style: const pw.TextStyle(fontSize: 7, color: _gray),
         ),
       ),
