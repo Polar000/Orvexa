@@ -9,6 +9,7 @@ import 'models.dart';
 import 'screens/admin/admin_shell.dart';
 import 'screens/login_screen.dart';
 import 'screens/operator/operator_home.dart';
+import 'screens/plant/plant_home.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -85,7 +86,11 @@ class _AuthGateState extends State<AuthGate> {
             ),
           );
         }
-        return p.role == UserRole.admin ? AdminShell(me: p) : OperatorHome(me: p);
+        return switch (p.role) {
+          UserRole.admin => AdminShell(me: p),
+          UserRole.encargado => PlantHome(me: p),
+          _ => OperatorHome(me: p),
+        };
       },
     );
   }

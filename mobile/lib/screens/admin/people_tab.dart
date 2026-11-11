@@ -29,6 +29,7 @@ class PeopleTab extends StatelessWidget {
         final groups = {
           UserRole.operador: d.profiles.where((p) => p.role == UserRole.operador).toList(),
           UserRole.ayudante: d.profiles.where((p) => p.role == UserRole.ayudante).toList(),
+          UserRole.encargado: d.profiles.where((p) => p.role == UserRole.encargado).toList(),
           UserRole.admin: d.profiles.where((p) => p.role == UserRole.admin).toList(),
         };
         final totalPay = pay.values.fold<double>(0, (s, l) => s + l.amount);
@@ -51,7 +52,7 @@ class PeopleTab extends StatelessWidget {
               for (final g in groups.entries)
                 if (g.value.isNotEmpty) ...[
                   SectionTitle(
-                    '${const {UserRole.operador: 'Operadores', UserRole.ayudante: 'Ayudantes', UserRole.admin: 'Administradores'}[g.key]} (${g.value.length})',
+                    '${const {UserRole.operador: 'Operadores', UserRole.ayudante: 'Ayudantes', UserRole.encargado: 'Encargados de planta', UserRole.admin: 'Administradores'}[g.key]} (${g.value.length})',
                   ),
                   for (final p in g.value) _tile(context, d, p, pay[p.id]),
                 ],
@@ -87,6 +88,8 @@ class PeopleTab extends StatelessWidget {
               '@${p.username ?? ''}',
               if (a != null)
                 '${d.machineById[a.machineId]?.name ?? ''} · ${d.projectById[a.projectId]?.name ?? ''}'
+              else if (p.role == UserRole.encargado)
+                'Planta: grupos y paneleo'
               else if (p.role != UserRole.admin)
                 'Sin asignar',
             ].join('\n'),
@@ -173,6 +176,7 @@ class _PersonFormState extends State<PersonForm> {
               segments: const [
                 ButtonSegment(value: UserRole.operador, label: Text('Operador')),
                 ButtonSegment(value: UserRole.ayudante, label: Text('Ayudante')),
+                ButtonSegment(value: UserRole.encargado, label: Text('Encargado')),
                 ButtonSegment(value: UserRole.admin, label: Text('Admin')),
               ],
               selected: {_role},

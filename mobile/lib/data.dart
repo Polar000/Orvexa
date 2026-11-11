@@ -81,14 +81,19 @@ class Repo {
     required String password,
     required UserRole role,
     String? phone,
-  }) => _adminUsers({
-    'action': 'create',
-    'full_name': fullName,
-    'username': username,
-    'password': password,
-    'role': role.name,
-    if (phone != null && phone.isNotEmpty) 'phone': phone,
-  });
+  }) async {
+    final created = await _adminUsers({
+      'action': 'create',
+      'full_name': fullName,
+      'username': username,
+      'password': password,
+      'role': role == UserRole.encargado ? UserRole.operador.name : role.name,
+      if (phone != null && phone.isNotEmpty) 'phone': phone,
+    });
+    if (role == UserRole.encargado && created['id'] != null) {
+      await updateUser(created['id'].toString(), {'role': role.name});
+    }
+  }
 
   static Future<void> updateUser(String id, Map<String, dynamic> patch) =>
       _adminUsers({'action': 'update', 'id': id, ...patch});

@@ -10,6 +10,7 @@ import 'finance_tab.dart';
 import 'machines_tab.dart';
 import 'people_tab.dart';
 import 'projects_tab.dart';
+import '../plant/plant_home.dart';
 
 /// Datos del admin compartidos entre pestañas y pantallas de detalle.
 class AdminStore extends ChangeNotifier {
@@ -104,12 +105,29 @@ class _AdminShellState extends State<AdminShell> {
           PopupMenuButton<String>(
             color: Ox.graphite,
             onSelected: (v) async {
-              if (v == 'out' && await confirm(context, 'Cerrar sesión', '¿Salir de la app?', action: 'Salir')) {
+              if (v == 'plant' && context.mounted) {
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => PlantHome(me: widget.me, fromAdmin: true)),
+                );
+                return;
+              }
+              if (v == 'out' &&
+                  context.mounted &&
+                  await confirm(context, 'Cerrar sesión', '¿Salir de la app?', action: 'Salir')) {
                 await db.auth.signOut();
               }
             },
             itemBuilder: (_) => [
               PopupMenuItem(enabled: false, child: Text(widget.me.display)),
+              const PopupMenuItem(
+                value: 'plant',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.solar_power_outlined),
+                  title: Text('Planta: grupos y paneleo'),
+                ),
+              ),
               const PopupMenuItem(value: 'out', child: Text('Cerrar sesión')),
             ],
           ),

@@ -150,7 +150,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
     final crew = {
       for (final a in d.assignments.where((a) => a.projectId == project)) ...[?a.operatorId, ?a.helperId],
     };
-    final candidates = d.profiles.where((p) => p.role != UserRole.admin).toList()
+    final candidates = d.profiles.where((p) => p.role == UserRole.operador || p.role == UserRole.ayudante).toList()
       ..sort((a, b) {
         final c = (crew.contains(b.id) ? 1 : 0).compareTo(crew.contains(a.id) ? 1 : 0);
         return c != 0 ? c : a.display.compareTo(b.display);

@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
     if (!username || !password || password.length < 6) {
       throw new Error("Usuario y contraseña (mínimo 6 caracteres) son obligatorios");
     }
-    if (!["admin", "operador", "ayudante"].includes(role)) throw new Error("Rol inválido");
+    if (!["admin", "operador", "ayudante", "encargado"].includes(role)) throw new Error("Rol inválido");
     const email = toEmail(username);
     // Pase de un solo uso: la base rechaza cualquier cuenta nueva sin él (no hay auto-registro).
     const { error: passErr } = await service.from("user_creation_passes").upsert({

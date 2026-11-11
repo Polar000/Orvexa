@@ -6,11 +6,16 @@ DateTime? _date(dynamic v) => v == null ? null : DateTime.tryParse(v.toString())
 String dateKey(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-enum UserRole { admin, operador, ayudante }
+enum UserRole { admin, operador, ayudante, encargado }
 
 UserRole roleFrom(String? s) => UserRole.values.firstWhere((e) => e.name == s, orElse: () => UserRole.operador);
 
-const roleLabels = {UserRole.admin: 'Administrador', UserRole.operador: 'Operador', UserRole.ayudante: 'Ayudante'};
+const roleLabels = {
+  UserRole.admin: 'Administrador',
+  UserRole.operador: 'Operador',
+  UserRole.ayudante: 'Ayudante',
+  UserRole.encargado: 'Encargado de planta',
+};
 
 class Profile {
   final String id;
