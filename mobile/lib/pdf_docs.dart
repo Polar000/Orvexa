@@ -6,6 +6,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import 'calc.dart';
 import 'models.dart';
+import 'plant_report.dart';
 import 'theme.dart';
 import 'widgets.dart' show numText;
 
@@ -305,3 +306,121 @@ pw.Widget _box(String label, String value) => pw.Expanded(
     ),
   ),
 );
+
+/// Avance de la planta: totales contra lo que falta, por grupo y por día.
+Future<Uint8List> plantProgressPdf(PlantSummary s) async {
+  final p = s.data.plant;
+  final doc = pw.Document(title: 'Avance ${p.name}', author: 'ORVEXA');
+  pw.Widget cell(String t, {bool bold = false, bool right = false}) => pw.Padding(
+    padding: const pw.EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+    child: pw.Text(
+      t,
+      textAlign: right ? pw.TextAlign.right : pw.TextAlign.left,
+      style: pw.TextStyle(fontSize: 9, fontWeight: bold ? pw.FontWeight.bold : null),
+    ),
+  );
+  pw.TableRow head(List<String> cols) => pw.TableRow(
+    decoration: const pw.BoxDecoration(color: PdfColor.fromInt(0xFFF2F3F3)),
+    children: [for (final (i, c) in cols.indexed) cell(c, bold: true, right: i > 0)],
+  );
+  String pct(int done, int total) => total > 0 ? '${(s.pct(done, total) * 100).toStringAsFixed(1)} %' : 'sin total';
+  String of(int done, int total) => total > 0 ? '${number(done)} de ${number(total)}' : number(done);
+  const border = pw.TableBorder(horizontalInside: pw.BorderSide(color: _line));
+
+  doc.addPage(
+    pw.MultiPage(
+      pageFormat: PdfPageFormat.letter,
+      margin: const pw.EdgeInsets.all(40),
+      header: (c) => c.pageNumber == 1
+          ? _header(
+              'AVANCE DE PLANTA',
+              '${p.name} · ${s.firstDay == null ? 'sin registros' : 'del ${fecha(s.firstDay)} al ${fecha(s.generatedAt)}'}',
+            )
+          : pw.SizedBox(),
+      footer: (c) => pw.Align(
+        alignment: pw.Alignment.centerRight,
+        child: pw.Text(
+          'Generado el ${fecha(s.generatedAt)} con ORVEXA Operaciones · página ${c.pageNumber} de ${c.pagesCount}',
+          style: const pw.TextStyle(fontSize: 7, color: _gray),
+        ),
+      ),
+      build: (c) => [
+        pw.SizedBox(height: 16),
+        pw.Row(
+          children: [
+            _box('ESTRUCTURAS · ${pct(s.structures, p.totalStructures)}', of(s.structures, p.totalStructures)),
+            _box('PANELES · ${pct(s.panels, p.totalPanels)}', of(s.panels, p.totalPanels)),
+          ],
+        ),
+        pw.SizedBox(height: 6),
+        pw.Row(
+          children: [
+            _box('TRABAJO HECHO', quetzal(s.amount)),
+            _box('PAGADO', quetzal(s.paid)),
+            _box('POR PAGAR', quetzal(s.pending)),
+          ],
+        ),
+        pw.SizedBox(height: 18),
+        pw.Text('Por grupo', style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
+        pw.SizedBox(height: 6),
+        pw.Table(
+          border: border,
+          columnWidths: const {
+            0: pw.FlexColumnWidth(3),
+            1: pw.FlexColumnWidth(1),
+            2: pw.FlexColumnWidth(1.4),
+            3: pw.FlexColumnWidth(1.4),
+            4: pw.FlexColumnWidth(1.8),
+          },
+          children: [
+            head(['Grupo', 'Días', 'Estructuras', 'Paneles', 'Monto']),
+            for (final g in s.byCrew)
+              pw.TableRow(
+                children: [
+                  cell((g.crew?.leader ?? '').isEmpty ? g.name : '${g.name} (${g.crew!.leader})'),
+                  cell('${g.days}', right: true),
+                  cell(number(g.structures), right: true),
+                  cell(number(g.panels), right: true),
+                  cell(quetzal(g.amount), right: true),
+                ],
+              ),
+            pw.TableRow(
+              children: [
+                cell('TOTAL', bold: true),
+                cell(''),
+                cell(number(s.structures), bold: true, right: true),
+                cell(number(s.panels), bold: true, right: true),
+                cell(quetzal(s.amount), bold: true, right: true),
+              ],
+            ),
+          ],
+        ),
+        pw.SizedBox(height: 18),
+        pw.Text('Por día', style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
+        pw.SizedBox(height: 6),
+        pw.Table(
+          border: border,
+          columnWidths: const {
+            0: pw.FlexColumnWidth(3),
+            1: pw.FlexColumnWidth(1.4),
+            2: pw.FlexColumnWidth(1.4),
+            3: pw.FlexColumnWidth(1.8),
+          },
+          children: [
+            head(['Fecha', 'Estructuras', 'Paneles', 'Monto']),
+            for (final day in s.byDay.reversed)
+              pw.TableRow(
+                children: [
+                  cell(fecha(day.day)),
+                  cell(number(day.structures), right: true),
+                  cell(number(day.panels), right: true),
+                  cell(quetzal(day.amount), right: true),
+                ],
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
+  return doc.save();
+}

@@ -1,9 +1,16 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:printing/printing.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../calc.dart';
 import '../../data.dart';
 import '../../models.dart';
+import '../../pdf_docs.dart';
 import '../../plant.dart';
+import '../../plant_report.dart';
 import '../../theme.dart';
 import '../../widgets.dart';
 import 'plant_settings.dart';
@@ -379,6 +386,26 @@ class _ProgressTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: [
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => guard(context, () => _sharePdf(d)),
+                icon: const Icon(Icons.picture_as_pdf_outlined),
+                label: const Text('PDF'),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => guard(context, () => _shareXlsx(d)),
+                icon: const Icon(Icons.table_chart_outlined),
+                label: const Text('Excel'),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
         _progressCard(context, 'Estructuras', d.structuresDone, d.plant.totalStructures),
         _progressCard(context, 'Paneles', d.panelsDone, d.plant.totalPanels),
         Card(
@@ -574,6 +601,31 @@ class _PayTab extends StatelessWidget {
           ],
         ),
       ],
+    ),
+  );
+}
+
+// ------------------------------------------------------------------ descargar el avance
+String _fileName(PlantData d, String ext) {
+  final name = d.plant.name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_').replaceAll(RegExp(r'^_|_$'), '');
+  return 'avance_${name.isEmpty ? 'planta' : name}_${dateKey(DateTime.now())}.$ext';
+}
+
+Future<void> _sharePdf(PlantData d) async {
+  final bytes = await plantProgressPdf(PlantSummary(d));
+  await Printing.sharePdf(bytes: bytes, filename: _fileName(d, 'pdf'));
+}
+
+/// Guarda el Excel en una carpeta temporal y abre el menú de compartir (WhatsApp, correo, Drive…).
+Future<void> _shareXlsx(PlantData d) async {
+  final bytes = plantProgressXlsx(PlantSummary(d));
+  final dir = await getTemporaryDirectory();
+  final file = File('${dir.path}/${_fileName(d, 'xlsx')}');
+  await file.writeAsBytes(bytes, flush: true);
+  await SharePlus.instance.share(
+    ShareParams(
+      files: [XFile(file.path, mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')],
+      subject: 'Avance de ${d.plant.name}',
     ),
   );
 }
