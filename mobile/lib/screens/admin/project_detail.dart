@@ -289,31 +289,61 @@ class ProjectDetail extends StatelessWidget {
     );
   }
 
-  /// Planilla del proyecto: sus quincenas (se crean solas) y las de antes de la planilla por
-  /// proyecto que lo incluyen.
+  /// Planilla del proyecto: muestra la quincena abierta y abre la planilla completa.
   List<Widget> _payrollSection(BuildContext context, AdminData d, Project p) {
-    final periods = d.periods.where((per) => per.projectId == p.id).toList()
-      ..sort((a, b) => b.start.compareTo(a.start));
+    final periods = projectPayrollPeriods(d, p.id);
+    final open = periods.where((per) => !per.paid).toList()..sort((a, b) => a.start.compareTo(b.start));
+    final current = open.firstOrNull;
+    // Llegó al total pero falta pagar: el proyecto se finaliza solo al cerrar la planilla.
+    final done = d.reports.where((r) => r.projectId == p.id).fold<int>(0, (a, r) => a + r.units);
+    final waitingPayroll = p.status != 'completado' && p.totalUnits > 0 && done >= p.totalUnits;
+    final total = current == null
+        ? 0.0
+        : payrollPreview(
+            d.reports,
+            d.assignments,
+            d.adjustments,
+            current.start,
+            current.end,
+            projectId: p.id,
+          ).fold<double>(0, (a, l) => a + l.net);
     return [
-      Row(
-        children: [
-          const Expanded(child: SectionTitle('Planilla')),
-          TextButton.icon(
-            onPressed: () => newPayrollPeriod(context, store, projectId: p.id),
-            icon: const Icon(Icons.add, size: 18),
-            label: const Text('Otro periodo'),
+      const SectionTitle('Planilla'),
+      Card(
+        child: ListTile(
+          leading: const Icon(Icons.payments_outlined, color: Ox.yellow),
+          title: Text(
+            current == null
+                ? 'Sin quincena abierta'
+                : 'Quincena ${fechaCorta(current.start)} – ${fechaCorta(current.end)}',
           ),
-        ],
-      ),
-      if (periods.isEmpty)
-        const Padding(
-          padding: EdgeInsets.all(12),
-          child: Text(
-            'La quincena se crea sola desde la fecha de inicio y con el primer reporte de cada quincena.',
-            style: TextStyle(color: Ox.lightGray),
+          subtitle: Text(
+            waitingPayroll
+                ? 'Avance completo: cierra la planilla para finalizar el proyecto.'
+                : [
+                    if (open.length > 1) '${open.length} periodos abiertos',
+                    'Cierre, adelantos, bonos y recibos',
+                  ].join(' · '),
+          ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (current != null)
+                Text(
+                  quetzal0(total),
+                  style: const TextStyle(fontWeight: FontWeight.w800, color: Ox.yellow),
+                ),
+              const Icon(Icons.chevron_right),
+            ],
+          ),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => PayrollScreen(store: store, projectId: p.id),
+            ),
           ),
         ),
-      for (final per in periods) payrollPeriodTile(context, store, d, per),
+      ),
     ];
   }
 

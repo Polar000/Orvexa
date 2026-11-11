@@ -6,7 +6,6 @@ import '../../models.dart';
 import '../../theme.dart';
 import '../../widgets.dart';
 import 'admin_shell.dart';
-import 'payroll_screen.dart';
 
 class PeopleTab extends StatelessWidget {
   final AdminStore store;
@@ -42,24 +41,12 @@ class PeopleTab extends StatelessWidget {
                 child: ListTile(
                   leading: const Icon(Icons.payments_outlined, color: Ox.yellow),
                   title: Text('Planilla de ${mesLargo(now).toLowerCase()}'),
-                  subtitle: const Text('Según días reportados'),
+                  subtitle: const Text('Según días reportados · se cierra dentro de cada proyecto'),
                   trailing: Text(
                     quetzal(totalPay),
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Ox.yellow),
                   ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              OutlinedButton.icon(
-                onPressed: () =>
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => PayrollScreen(store: store))),
-                icon: const Icon(Icons.receipt_long_outlined),
-                label: Text(() {
-                  final open = d.periods.where((p) => !p.paid).length;
-                  return open > 0
-                      ? 'Cerrar planilla · $open periodo${open == 1 ? '' : 's'} abierto${open == 1 ? '' : 's'}'
-                      : 'Cerrar planilla, adelantos y recibos';
-                }()),
               ),
               for (final g in groups.entries)
                 if (g.value.isNotEmpty) ...[

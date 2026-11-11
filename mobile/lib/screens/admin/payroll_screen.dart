@@ -9,10 +9,12 @@ import '../../theme.dart';
 import '../../widgets.dart';
 import 'admin_shell.dart';
 
-/// Cierre de planilla por periodo (quincena, semana o rango libre), con adelantos, descuentos y bonos.
+/// Planilla de un proyecto: sus quincenas (se crean solas), el cierre, los adelantos, descuentos
+/// y bonos, y los recibos.
 class PayrollScreen extends StatefulWidget {
   final AdminStore store;
-  const PayrollScreen({super.key, required this.store});
+  final String projectId;
+  const PayrollScreen({super.key, required this.store, required this.projectId});
   @override
   State<PayrollScreen> createState() => _PayrollScreenState();
 }
@@ -23,7 +25,16 @@ class _PayrollScreenState extends State<PayrollScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Planilla'),
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Planilla'),
+          Text(
+            payrollProjectName(widget.store.data!, widget.projectId),
+            style: const TextStyle(fontSize: 12, color: Ox.lightGray, fontWeight: FontWeight.w400),
+          ),
+        ],
+      ),
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(56),
         child: Padding(
@@ -41,9 +52,11 @@ class _PayrollScreenState extends State<PayrollScreen> {
     ),
     floatingActionButton: FloatingActionButton.extended(
       heroTag: 'payrollFab',
-      onPressed: _tab == 0 ? () => newPayrollPeriod(context, widget.store) : _newAdjustment,
+      onPressed: _tab == 0
+          ? () => newPayrollPeriod(context, widget.store, projectId: widget.projectId)
+          : _newAdjustment,
       icon: const Icon(Icons.add),
-      label: Text(_tab == 0 ? 'Periodo' : 'Ajuste', style: const TextStyle(fontWeight: FontWeight.w800)),
+      label: Text(_tab == 0 ? 'Otro periodo' : 'Ajuste', style: const TextStyle(fontWeight: FontWeight.w800)),
     ),
     body: StoreBuilder(
       store: widget.store,
@@ -53,7 +66,8 @@ class _PayrollScreenState extends State<PayrollScreen> {
   );
 
   Widget _periods(AdminData d) {
-    if (d.periods.isEmpty) {
+    final periods = projectPayrollPeriods(d, widget.projectId);
+    if (periods.isEmpty) {
       return ListView(
         children: const [
           SizedBox(height: 60),
@@ -61,36 +75,21 @@ class _PayrollScreenState extends State<PayrollScreen> {
             icon: Icons.event_note_outlined,
             title: 'Sin periodos',
             body:
-                'Las quincenas se crean solas al crear un proyecto o al llegar el primer reporte de esas fechas. '
-                'Con “+ Periodo” puedes crear otro rango, por ejemplo por semana.',
+                'La quincena se crea sola desde la fecha de inicio del proyecto y con el primer reporte de cada quincena. '
+                'Con “Otro periodo” puedes crear otro rango, por ejemplo por semana.',
           ),
         ],
       );
     }
-    // Una sección por proyecto: primero los que tienen planilla abierta, luego por nombre.
-    final groups = <String?, List<PayrollPeriod>>{};
-    for (final p in d.periods) {
-      groups.putIfAbsent(p.projectId, () => []).add(p);
-    }
-    final keys = groups.keys.toList()
-      ..sort((a, b) {
-        if (a == null || b == null) return a == null ? 1 : -1;
-        final open = (groups[b]!.any((p) => !p.paid) ? 1 : 0).compareTo(groups[a]!.any((p) => !p.paid) ? 1 : 0);
-        return open != 0 ? open : payrollProjectName(d, a).compareTo(payrollProjectName(d, b));
-      });
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-      children: [
-        for (final k in keys) ...[
-          SectionTitle(payrollProjectName(d, k)),
-          for (final per in groups[k]!) payrollPeriodTile(context, widget.store, d, per),
-        ],
-      ],
+      children: [for (final per in periods) payrollPeriodTile(context, widget.store, d, per)],
     );
   }
 
   Widget _adjustments(AdminData d) {
-    if (d.adjustments.isEmpty) {
+    final adjustments = d.adjustments.where((a) => a.projectId == widget.projectId).toList();
+    if (adjustments.isEmpty) {
       return ListView(
         children: const [
           SizedBox(height: 60),
@@ -105,7 +104,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
       children: [
-        for (final a in d.adjustments)
+        for (final a in adjustments)
           Card(
             child: ListTile(
               dense: true,
@@ -114,13 +113,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
                 color: a.kind == 'bono' ? Ox.green : Ox.yellow,
               ),
               title: Text('${d.personName(a.personId)} · ${adjustmentKindLabels[a.kind]}'),
-              subtitle: Text(
-                [
-                  fecha(a.date),
-                  if (a.projectId != null) payrollProjectName(d, a.projectId),
-                  if ((a.note ?? '').isNotEmpty) a.note!,
-                ].join(' · '),
-              ),
+              subtitle: Text([fecha(a.date), if ((a.note ?? '').isNotEmpty) a.note!].join(' · ')),
               trailing: Text(
                 '${a.kind == 'bono' ? '+' : '-'}${quetzal(a.amount)}',
                 style: const TextStyle(fontWeight: FontWeight.w700),
@@ -153,20 +146,23 @@ class _PayrollScreenState extends State<PayrollScreen> {
 
   Future<void> _newAdjustment() async {
     final d = widget.store.data!;
-    final people = {for (final p in d.profiles.where((p) => p.role != UserRole.admin)) p.id: p.display};
+    final project = widget.projectId;
+    final crew = {
+      for (final a in d.assignments.where((a) => a.projectId == project)) ...[?a.operatorId, ?a.helperId],
+    };
+    final candidates = d.profiles.where((p) => p.role != UserRole.admin).toList()
+      ..sort((a, b) {
+        final c = (crew.contains(b.id) ? 1 : 0).compareTo(crew.contains(a.id) ? 1 : 0);
+        return c != 0 ? c : a.display.compareTo(b.display);
+      });
+    final people = {for (final p in candidates) p.id: p.display};
     if (people.isEmpty) {
       toast(context, 'Primero crea operadores o ayudantes', error: true);
       return;
     }
     String? person;
-    String? project;
-    var projectPicked = false; // si el admin eligió el proyecto, ya no se cambia solo
     var kind = 'adelanto';
     var date = DateTime.now();
-    final projects = {for (final p in d.projects) p.id: p.name};
-    void autoProject() {
-      if (!projectPicked && person != null) project = projectOfPersonOn(d.assignments, person!, date);
-    }
 
     final amount = TextEditingController();
     final note = TextEditingController();
@@ -188,20 +184,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
                     value: person,
                     items: people,
                     required: true,
-                    onChanged: (v) => set(() {
-                      person = v;
-                      autoProject();
-                    }),
-                  ),
-                  Dropdown<String>(
-                    label: 'Proyecto al que se carga',
-                    value: project,
-                    items: projects,
-                    required: true,
-                    onChanged: (v) => set(() {
-                      project = v;
-                      projectPicked = true;
-                    }),
+                    onChanged: (v) => set(() => person = v),
                   ),
                   Dropdown<String>(
                     label: 'Tipo',
@@ -220,14 +203,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
                       return n == null || n <= 0 ? 'Obligatorio' : null;
                     },
                   ),
-                  DateField(
-                    label: 'Fecha',
-                    value: date,
-                    onChanged: (v) => set(() {
-                      date = v;
-                      autoProject();
-                    }),
-                  ),
+                  DateField(label: 'Fecha', value: date, onChanged: (v) => set(() => date = v)),
                   Field(note, 'Nota', hint: 'Ej. adelanto en efectivo'),
                 ],
               ),
@@ -533,6 +509,18 @@ Future<DateTime?> _pickCloseDay(BuildContext context, PayrollPeriod per, DateTim
 /// planilla por proyecto y valen para todos.
 String payrollProjectName(AdminData d, String? projectId) =>
     projectId == null ? 'Todos los proyectos' : (d.projectById[projectId]?.name ?? 'Proyecto eliminado');
+
+/// Periodos de un proyecto, del más reciente al más antiguo. Incluye los periodos de antes de la
+/// planilla por proyecto (sin proyecto) si tienen reportes de este proyecto.
+List<PayrollPeriod> projectPayrollPeriods(AdminData d, String projectId) =>
+    d.periods
+        .where(
+          (per) =>
+              per.projectId == projectId ||
+              (per.projectId == null && d.reports.any((r) => r.projectId == projectId && per.covers(r.date))),
+        )
+        .toList()
+      ..sort((a, b) => b.start.compareTo(a.start));
 
 /// Fila de un periodo: fechas, estado y total (pagado o vista previa).
 Widget payrollPeriodTile(
