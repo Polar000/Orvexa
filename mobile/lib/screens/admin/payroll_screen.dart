@@ -60,7 +60,9 @@ class _PayrollScreenState extends State<PayrollScreen> {
           EmptyState(
             icon: Icons.event_note_outlined,
             title: 'Sin periodos',
-            body: 'Crea la quincena (o semana) a pagar con “+ Periodo”. La app calcula días, adelantos y bonos de cada persona.',
+            body:
+                'Las quincenas se crean solas al crear un proyecto o al llegar el primer reporte de esas fechas. '
+                'Con “+ Periodo” puedes crear otro rango, por ejemplo por semana.',
           ),
         ],
       );
