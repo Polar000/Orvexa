@@ -324,4 +324,94 @@ void main() {
     expect(st.fuel, closeTo(100, 0.001));
     expect(st.costPerUnit, closeTo((65 + 100) / 200, 0.0001));
   });
+
+  test('planilla por proyecto: vista previa, bloqueo y proyecto de la persona', () {
+    Assignment a(String id, String proj, String op, DateTime start, {DateTime? end, bool active = true}) => Assignment(
+      id: id,
+      projectId: proj,
+      machineId: 'm',
+      operatorId: op,
+      operatorDailyPay: 300,
+      helperDailyPay: 0,
+      startDate: start,
+      endDate: end,
+      active: active,
+    );
+    final asgs = [
+      a('z', 'zacapa', 'joel', DateTime(2026, 11, 6), end: DateTime(2026, 11, 9), active: false),
+      a('s', 'solara', 'ana', DateTime(2026, 11, 10)),
+      a('n', 'norte', 'joel', DateTime(2026, 11, 12)),
+    ];
+    DailyReport r(String asg, String proj, String op, int day) => DailyReport(
+      id: '$asg$day',
+      assignmentId: asg,
+      projectId: proj,
+      machineId: 'm',
+      operatorId: op,
+      date: DateTime(2026, 11, day),
+      units: 100,
+      helperPresent: false,
+      operatorPay: 300,
+      helperPay: 0,
+      payDay: true,
+    );
+    final reports = [r('s', 'solara', 'ana', 12), r('n', 'norte', 'joel', 12), r('s', 'solara', 'ana', 13)];
+    final adj = [
+      PayrollAdjustment(
+        id: '1',
+        personId: 'ana',
+        projectId: 'solara',
+        date: DateTime(2026, 11, 13),
+        kind: 'adelanto',
+        amount: 100,
+      ),
+      PayrollAdjustment(
+        id: '2',
+        personId: 'joel',
+        projectId: 'norte',
+        date: DateTime(2026, 11, 13),
+        kind: 'bono',
+        amount: 50,
+      ),
+    ];
+    final sol = payrollPreview(reports, asgs, adj, DateTime(2026, 11, 10), DateTime(2026, 11, 15), projectId: 'solara');
+    expect(sol.map((l) => l.personId), ['ana']);
+    expect(sol.single.net, 500);
+    final nor = payrollPreview(reports, asgs, adj, DateTime(2026, 11, 10), DateTime(2026, 11, 15), projectId: 'norte');
+    expect(nor.single.net, 350);
+
+    final periods = [
+      PayrollPeriod(
+        id: 'g',
+        start: DateTime(2026, 11, 1),
+        end: DateTime(2026, 11, 9),
+        status: 'pagado',
+      ), // de antes: todos
+      PayrollPeriod(
+        id: 's',
+        projectId: 'solara',
+        start: DateTime(2026, 11, 10),
+        end: DateTime(2026, 11, 13),
+        status: 'pagado',
+      ),
+      PayrollPeriod(
+        id: 'n',
+        projectId: 'norte',
+        start: DateTime(2026, 11, 10),
+        end: DateTime(2026, 11, 15),
+        status: 'abierto',
+      ),
+    ];
+    expect(payrollClosedOn(periods, DateTime(2026, 11, 12), projectId: 'solara'), isTrue);
+    expect(payrollClosedOn(periods, DateTime(2026, 11, 12), projectId: 'norte'), isFalse);
+    expect(
+      payrollClosedOn(periods, DateTime(2026, 11, 8), projectId: 'norte'),
+      isTrue,
+    ); // el periodo general vale para todos
+
+    expect(projectOfPersonOn(asgs, 'joel', DateTime(2026, 11, 8)), 'zacapa');
+    expect(projectOfPersonOn(asgs, 'joel', DateTime(2026, 11, 13)), 'norte');
+    expect(projectOfPersonOn(asgs, 'ana', DateTime(2026, 11, 13)), 'solara');
+    expect(projectOfPersonOn(asgs, 'nadie', DateTime(2026, 11, 13)), isNull);
+  });
 }

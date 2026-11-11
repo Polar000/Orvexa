@@ -147,9 +147,11 @@ class Repo {
   // ------------------------------------------------------------ planilla
   static Future<void> saveAdjustment(Map<String, dynamic> m) => db.from('payroll_adjustments').insert(m);
   static Future<void> deleteAdjustment(String id) => db.from('payroll_adjustments').delete().eq('id', id);
-  static Future<void> createPeriod(DateTime start, DateTime end) =>
-      db.from('payroll_periods').insert({'start_date': dateKey(start), 'end_date': dateKey(end)});
+  static Future<void> createPeriod(String projectId, DateTime start, DateTime end) => db.from('payroll_periods').insert(
+    {'project_id': projectId, 'start_date': dateKey(start), 'end_date': dateKey(end)},
+  );
   static Future<void> deletePeriod(String id) => db.from('payroll_periods').delete().eq('id', id);
+
   /// [until]: último día que se paga (si el periodo aún no termina, el resto queda en un periodo nuevo).
   static Future<void> closePayroll(String id, {DateTime? until}) =>
       db.rpc('close_payroll', params: {'p_period': id, if (until != null) 'p_until': dateKey(until)});

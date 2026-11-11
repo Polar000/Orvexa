@@ -400,11 +400,15 @@ class FuelLog {
   );
 }
 
+DateTime dayOnlyM(DateTime d) => DateTime(d.year, d.month, d.day);
+
 const adjustmentKindLabels = {'adelanto': 'Adelanto', 'descuento': 'Descuento', 'bono': 'Bono'};
 
 class PayrollAdjustment {
   final String id;
   final String personId;
+  final String? projectId; // proyecto al que se carga
+
   final DateTime date;
   final String kind;
   final double amount; // Q
@@ -412,6 +416,7 @@ class PayrollAdjustment {
   PayrollAdjustment({
     required this.id,
     required this.personId,
+    this.projectId,
     required this.date,
     required this.kind,
     required this.amount,
@@ -423,6 +428,7 @@ class PayrollAdjustment {
   factory PayrollAdjustment.fromMap(Map<String, dynamic> m) => PayrollAdjustment(
     id: m['id'],
     personId: m['person_id'],
+    projectId: m['project_id'],
     date: _date(m['adj_date']) ?? DateTime.now(),
     kind: m['kind'] ?? 'adelanto',
     amount: _d(m['amount']),
@@ -432,6 +438,7 @@ class PayrollAdjustment {
 
 class PayrollPeriod {
   final String id;
+  final String? projectId; // null: periodo anterior a la planilla por proyecto (vale para todos)
   final DateTime start;
   final DateTime end;
   final String status; // abierto | pagado
@@ -439,6 +446,7 @@ class PayrollPeriod {
   final String? notes;
   PayrollPeriod({
     required this.id,
+    this.projectId,
     required this.start,
     required this.end,
     required this.status,
@@ -446,8 +454,13 @@ class PayrollPeriod {
     this.notes,
   });
   bool get paid => status == 'pagado';
+
+  /// ¿Este periodo aplica a ese proyecto? Los periodos sin proyecto valen para todos.
+  bool appliesTo(String? project) => projectId == null || project == null || projectId == project;
+  bool covers(DateTime day) => !dayOnlyM(day).isBefore(dayOnlyM(start)) && !dayOnlyM(day).isAfter(dayOnlyM(end));
   factory PayrollPeriod.fromMap(Map<String, dynamic> m) => PayrollPeriod(
     id: m['id'],
+    projectId: m['project_id'],
     start: _date(m['start_date']) ?? DateTime.now(),
     end: _date(m['end_date']) ?? DateTime.now(),
     status: m['status'] ?? 'abierto',

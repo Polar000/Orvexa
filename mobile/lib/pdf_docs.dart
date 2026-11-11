@@ -85,6 +85,7 @@ Future<Uint8List> payrollReceiptPdf(
   PayrollPayment p,
   PayrollPeriod period, {
   List<PayrollAdjustment> adjustments = const [],
+  String? projectName,
 }) async {
   final doc = pw.Document(title: 'Recibo ${p.personName}', author: 'ORVEXA');
   final roleLabel = p.role == 'ayudante' ? 'Ayudante' : (p.role == 'admin' ? 'Administrador' : 'Operador');
@@ -99,6 +100,7 @@ Future<Uint8List> payrollReceiptPdf(
           pw.SizedBox(height: 20),
           _kv('Nombre', p.personName, bold: true),
           _kv('Puesto', roleLabel),
+          if (projectName != null) _kv('Proyecto', projectName),
           _kv('Fecha de pago', fecha(period.paidAt ?? DateTime.now())),
           pw.SizedBox(height: 16),
           pw.Container(

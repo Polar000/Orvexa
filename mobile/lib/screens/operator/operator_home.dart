@@ -460,7 +460,7 @@ class _OperatorHomeState extends State<OperatorHome> {
             const SizedBox(height: 16),
             if (_canReport(a))
               FilledButton.icon(
-                onPressed: p.acceptsReports && !payrollClosedOn(d.periods, today)
+                onPressed: p.acceptsReports && !payrollClosedOn(d.periods, today, projectId: a.projectId)
                     ? () => _openReport(d, a, existing: todayReport, date: today)
                     : null,
                 icon: Icon(todayReport == null ? Icons.add_task : Icons.edit),
@@ -470,7 +470,7 @@ class _OperatorHomeState extends State<OperatorHome> {
                       : 'CORREGIR REPORTE DE HOY',
                 ),
               ),
-            if (_canReport(a) && (!p.acceptsReports || payrollClosedOn(d.periods, today)))
+            if (_canReport(a) && (!p.acceptsReports || payrollClosedOn(d.periods, today, projectId: a.projectId)))
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
@@ -552,7 +552,7 @@ class _OperatorHomeState extends State<OperatorHome> {
         .where(
           (a) => !d.payments.any((p) {
             final per = periods[p.periodId];
-            return per != null && !dayOnly(a.date).isBefore(per.start) && !dayOnly(a.date).isAfter(per.end);
+            return per != null && per.appliesTo(a.projectId) && per.covers(a.date);
           }),
         )
         .toList();
@@ -577,6 +577,8 @@ class _OperatorHomeState extends State<OperatorHome> {
                   title: Text('${fechaCorta(periods[pay.periodId]!.start)} al ${fecha(periods[pay.periodId]!.end)}'),
                   subtitle: Text(
                     [
+                      if (d.projects[periods[pay.periodId]!.projectId] != null)
+                        d.projects[periods[pay.periodId]!.projectId]!.name,
                       '${pay.days} días · ${quetzal(pay.gross)}',
                       if (pay.bonuses > 0) 'bono ${quetzal(pay.bonuses)}',
                       if (pay.advances > 0) 'adelanto -${quetzal(pay.advances)}',
@@ -596,10 +598,13 @@ class _OperatorHomeState extends State<OperatorHome> {
                   ),
                   onTap: () async {
                     final per = periods[pay.periodId]!;
-                    final adj = d.adjustments
-                        .where((a) => !dayOnly(a.date).isBefore(per.start) && !dayOnly(a.date).isAfter(per.end))
-                        .toList();
-                    final bytes = await payrollReceiptPdf(pay, per, adjustments: adj);
+                    final adj = d.adjustments.where((a) => per.appliesTo(a.projectId) && per.covers(a.date)).toList();
+                    final bytes = await payrollReceiptPdf(
+                      pay,
+                      per,
+                      adjustments: adj,
+                      projectName: d.projects[per.projectId]?.name,
+                    );
                     await Printing.sharePdf(bytes: bytes, filename: 'recibo_${dateKey(per.end)}.pdf');
                   },
                 ),
@@ -673,7 +678,7 @@ class _OperatorHomeState extends State<OperatorHome> {
             a != null &&
             _canReport(a) &&
             (p?.acceptsReports ?? false) &&
-            !payrollClosedOn(d.periods, r.date) &&
+            !payrollClosedOn(d.periods, r.date, projectId: r.projectId) &&
             !dayOnly(r.date).isBefore(dayOnly(DateTime.now()).subtract(const Duration(days: 2)));
         return Card(
           child: Column(

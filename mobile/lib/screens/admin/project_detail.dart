@@ -13,6 +13,7 @@ import '../../pdf_docs.dart';
 import '../operator/report_form.dart';
 import 'admin_shell.dart';
 import 'assignment_form.dart';
+import 'payroll_screen.dart';
 import 'project_form.dart';
 
 /// Cambia el estado con un toque. "Completado" no está aquí: lo pone la base de datos
@@ -140,7 +141,8 @@ class ProjectDetail extends StatelessWidget {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    if (p.status == 'completado') StatusChip(projectStatusLabels[p.status]!, projectStatusColor(p.status)),
+                    if (p.status == 'completado')
+                      StatusChip(projectStatusLabels[p.status]!, projectStatusColor(p.status)),
                     StatusChip(projectTypeLabels[p.type]!, Ox.lightGray),
                     if ((p.client ?? '').isNotEmpty) StatusChip(p.client!, Ox.lightGray),
                   ],
@@ -270,6 +272,7 @@ class ProjectDetail extends StatelessWidget {
                     ),
                   ),
                 for (final a in asg) _assignmentTile(context, d, p, a),
+                ..._payrollSection(context, d, p),
                 if (reports.isNotEmpty) ...[
                   const SectionTitle('Últimos reportes'),
                   for (final r in reports.take(30)) _reportTile(context, d, p, r),
@@ -284,6 +287,34 @@ class ProjectDetail extends StatelessWidget {
         );
       },
     );
+  }
+
+  /// Planilla del proyecto: sus quincenas (se crean solas) y las de antes de la planilla por
+  /// proyecto que lo incluyen.
+  List<Widget> _payrollSection(BuildContext context, AdminData d, Project p) {
+    final periods = d.periods.where((per) => per.projectId == p.id).toList()
+      ..sort((a, b) => b.start.compareTo(a.start));
+    return [
+      Row(
+        children: [
+          const Expanded(child: SectionTitle('Planilla')),
+          TextButton.icon(
+            onPressed: () => newPayrollPeriod(context, store, projectId: p.id),
+            icon: const Icon(Icons.add, size: 18),
+            label: const Text('Otro periodo'),
+          ),
+        ],
+      ),
+      if (periods.isEmpty)
+        const Padding(
+          padding: EdgeInsets.all(12),
+          child: Text(
+            'La quincena se crea sola desde la fecha de inicio y con el primer reporte de cada quincena.',
+            style: TextStyle(color: Ox.lightGray),
+          ),
+        ),
+      for (final per in periods) payrollPeriodTile(context, store, d, per),
+    ];
   }
 
   /// Paros del proyecto agrupados por motivo.

@@ -299,10 +299,17 @@ class PayrollLine {
   PayrollLine(this.personId);
 }
 
-Map<String, PayrollLine> payroll(List<DailyReport> reports, List<Assignment> assignments, DateTime from, DateTime to) {
+Map<String, PayrollLine> payroll(
+  List<DailyReport> reports,
+  List<Assignment> assignments,
+  DateTime from,
+  DateTime to, {
+  String? projectId,
+}) {
   final asg = {for (final a in assignments) a.id: a};
   final out = <String, PayrollLine>{};
   for (final r in reports) {
+    if (projectId != null && r.projectId != projectId) continue;
     final d = dayOnly(r.date);
     if (d.isBefore(dayOnly(from)) || d.isAfter(dayOnly(to))) continue;
     final a = asg[r.assignmentId];
@@ -398,20 +405,23 @@ class PayLine {
 }
 
 /// Vista previa de un periodo: misma regla que el cierre en el servidor.
+/// Con [projectId] solo cuenta los reportes y ajustes de ese proyecto.
 List<PayLine> payrollPreview(
   List<DailyReport> reports,
   List<Assignment> assignments,
   List<PayrollAdjustment> adjustments,
   DateTime from,
-  DateTime to,
-) {
+  DateTime to, {
+  String? projectId,
+}) {
   final out = <String, PayLine>{};
-  for (final l in payroll(reports, assignments, from, to).values) {
+  for (final l in payroll(reports, assignments, from, to, projectId: projectId).values) {
     out[l.personId] = PayLine(l.personId)
       ..days = l.days
       ..gross = l.amount;
   }
   for (final a in adjustments) {
+    if (projectId != null && a.projectId != projectId) continue;
     final d = dayOnly(a.date);
     if (d.isBefore(dayOnly(from)) || d.isAfter(dayOnly(to))) continue;
     final l = out.putIfAbsent(a.personId, () => PayLine(a.personId));
@@ -436,8 +446,21 @@ List<PayLine> payrollPreview(
 List<Assignment> reportableAssignments(Iterable<Assignment> all, Map<String, Project> projects, String uid) =>
     all.where((a) => a.active && a.operatorId == uid && (projects[a.projectId]?.acceptsReports ?? false)).toList();
 
-/// ¿Ese día pertenece a una planilla ya cerrada (pagada)? Entonces sus reportes no se pueden cambiar.
-bool payrollClosedOn(Iterable<PayrollPeriod> periods, DateTime day) {
+/// ¿Ese día pertenece a una planilla ya cerrada (pagada) de ese proyecto? Entonces sus reportes
+/// no se pueden cambiar.
+bool payrollClosedOn(Iterable<PayrollPeriod> periods, DateTime day, {String? projectId}) =>
+    periods.any((p) => p.paid && p.appliesTo(projectId) && p.covers(day));
+
+/// Proyecto donde estaba la persona en esa fecha (para cargarle un adelanto o bono).
+String? projectOfPersonOn(Iterable<Assignment> assignments, String personId, DateTime day) {
   final d = dayOnly(day);
-  return periods.any((p) => p.status == 'pagado' && !d.isBefore(dayOnly(p.start)) && !d.isAfter(dayOnly(p.end)));
+  bool on(Assignment a) => !dayOnly(a.startDate).isAfter(d) && (a.endDate == null || !dayOnly(a.endDate!).isBefore(d));
+  final mine = assignments.where((a) => a.operatorId == personId || a.helperId == personId).toList()
+    ..sort((a, b) {
+      final c = (on(b) ? 1 : 0).compareTo(on(a) ? 1 : 0);
+      if (c != 0) return c;
+      final act = (b.active ? 1 : 0).compareTo(a.active ? 1 : 0);
+      return act != 0 ? act : b.startDate.compareTo(a.startDate);
+    });
+  return mine.firstOrNull?.projectId;
 }
