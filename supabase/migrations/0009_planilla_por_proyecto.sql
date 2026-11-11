@@ -10,14 +10,22 @@
 -- - Periodos anteriores a este cambio (sin proyecto) siguen valiendo para todos los proyectos.
 -- - La fecha de inicio del proyecto pasa a ser obligatoria.
 
+-- ---------------------------------------------------------------- quitar la versión anterior
+-- (una primera versión de esta migración creaba quincenas para toda la empresa)
+drop trigger if exists daily_reports_ensure_period on public.daily_reports;
+drop trigger if exists payroll_adjustments_ensure_period on public.payroll_adjustments;
+drop trigger if exists payroll_adjustments_fill_project on public.payroll_adjustments;
+drop trigger if exists projects_ensure_period on public.projects;
+drop function if exists public.ensure_payroll_period(date);
+
 -- ---------------------------------------------------------------- columnas
 alter table public.payroll_periods
-  add column project_id uuid references public.projects(id) on delete set null;
-create index on public.payroll_periods (project_id, start_date);
+  add column if not exists project_id uuid references public.projects(id) on delete set null;
+create index if not exists payroll_periods_project_start_idx on public.payroll_periods (project_id, start_date);
 
 alter table public.payroll_adjustments
-  add column project_id uuid references public.projects(id) on delete set null;
-create index on public.payroll_adjustments (project_id, adj_date);
+  add column if not exists project_id uuid references public.projects(id) on delete set null;
+create index if not exists payroll_adjustments_project_date_idx on public.payroll_adjustments (project_id, adj_date);
 
 update public.projects set start_date = (created_at at time zone 'America/Guatemala')::date where start_date is null;
 alter table public.projects alter column start_date set default ((now() at time zone 'America/Guatemala')::date);
