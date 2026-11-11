@@ -10,34 +10,35 @@
 -- ---------------------------------------------------------------- arreglar lo que ya está cerrado
 -- Periodos pagados antes de su fecha final: se recortan al día en que se pagaron, siempre que no
 -- haya reportes ni ajustes con fecha posterior (esos sí entraron en el pago y no se tocan).
-create temporary table _cortes as
-select p.id, (p.paid_at at time zone 'America/Guatemala')::date as cut, p.end_date as old_end
-  from public.payroll_periods p
- where p.status = 'pagado'
-   and p.paid_at is not null
-   and (p.paid_at at time zone 'America/Guatemala')::date between p.start_date and p.end_date - 1
-   and not exists (select 1 from public.daily_reports r
-                    where r.report_date > (p.paid_at at time zone 'America/Guatemala')::date
-                      and r.report_date <= p.end_date)
-   and not exists (select 1 from public.payroll_adjustments a
-                    where a.adj_date > (p.paid_at at time zone 'America/Guatemala')::date
-                      and a.adj_date <= p.end_date);
+do $$
+declare c record;
+begin
+  for c in
+    select p.id, (p.paid_at at time zone 'America/Guatemala')::date as cut, p.end_date as old_end
+      from public.payroll_periods p
+     where p.status = 'pagado'
+       and p.paid_at is not null
+       and (p.paid_at at time zone 'America/Guatemala')::date between p.start_date and p.end_date - 1
+       and not exists (select 1 from public.daily_reports r
+                        where r.report_date > (p.paid_at at time zone 'America/Guatemala')::date
+                          and r.report_date <= p.end_date)
+       and not exists (select 1 from public.payroll_adjustments a
+                        where a.adj_date > (p.paid_at at time zone 'America/Guatemala')::date
+                          and a.adj_date <= p.end_date)
+  loop
+    update public.payroll_periods set end_date = c.cut where id = c.id;
 
-update public.payroll_periods p set end_date = c.cut from _cortes c where p.id = c.id;
+    -- Periodos abiertos que se cruzaban con lo recortado: empiezan el día siguiente al corte.
+    update public.payroll_periods set start_date = c.cut + 1
+     where status = 'abierto' and start_date <= c.cut and end_date > c.cut;
 
--- Periodos abiertos que se cruzaban con lo recortado: empiezan el día siguiente al corte.
-update public.payroll_periods o set start_date = c.cut + 1
-  from _cortes c
- where o.status = 'abierto'
-   and o.start_date <= c.cut and o.end_date > c.cut;
-
--- Si nadie cubre los días restantes, se crea el periodo abierto para ellos.
-insert into public.payroll_periods (start_date, end_date)
-select c.cut + 1, c.old_end from _cortes c
- where not exists (select 1 from public.payroll_periods o
-                    where daterange(o.start_date, o.end_date, '[]') && daterange(c.cut + 1, c.old_end, '[]'));
-
-drop table _cortes;
+    -- Si nadie cubre los días restantes, se crea el periodo abierto para ellos.
+    if not exists (select 1 from public.payroll_periods o
+                    where daterange(o.start_date, o.end_date, '[]') && daterange(c.cut + 1, c.old_end, '[]')) then
+      insert into public.payroll_periods (start_date, end_date) values (c.cut + 1, c.old_end);
+    end if;
+  end loop;
+end $$;
 
 -- ---------------------------------------------------------------- periodos sin cruzarse
 create or replace function public.check_payroll_period_overlap()
