@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,7 +34,7 @@ void main() {
     payouts: [],
   );
 
-  Future<void> open(WidgetTester t) async {
+  Future<void> open(WidgetTester t, {Future<PlantData> Function()? loader}) async {
     t.view.physicalSize = const Size(400, 860); // teléfono
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -48,7 +50,7 @@ void main() {
         ],
         home: PlantHome(
           me: Profile(id: 'e1', fullName: 'Carlos Martínez', role: UserRole.encargado, active: true),
-          loader: () async => data(),
+          loader: loader ?? () async => data(),
         ),
       ),
     );
@@ -75,5 +77,30 @@ void main() {
     expect(find.text('PAGAR HASTA…'), findsOneWidget);
     expect(find.text('Q1,320.00'), findsOneWidget); // total por pagar
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('al recargar (como después de guardar) no se borra la pantalla ni vuelve a hoy', (t) async {
+    var calls = 0;
+    final slow = Completer<PlantData>();
+    await open(
+      t,
+      loader: () {
+        calls++;
+        return calls == 1 ? Future.value(data()) : slow.future;
+      },
+    );
+    await t.tap(find.byTooltip('Día anterior'));
+    await t.pumpAndSettle();
+    expect(find.text('Hoy'), findsOneWidget); // solo la pestaña de abajo
+    await t.tap(find.byTooltip('Actualizar'));
+    await t.pump();
+    // mientras carga: sigue el día elegido y los grupos, con la barrita arriba
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.text('Grupo 1 · Jefe 1'), findsOneWidget);
+    expect(find.text('8'), findsOneWidget); // estructuras del grupo 2 ayer
+    slow.complete(data());
+    await t.pumpAndSettle();
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.text('8'), findsOneWidget); // sigue en ayer
   });
 }

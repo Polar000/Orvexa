@@ -29,7 +29,9 @@ class _PlantHomeState extends State<PlantHome> {
 
   Future<void> _reload() async {
     final f = (widget.loader ?? PlantRepo.load)();
-    setState(() => _f = f);
+    setState(() {
+      _f = f;
+    });
     await f;
   }
 
@@ -81,31 +83,18 @@ class _PlantHomeState extends State<PlantHome> {
               ),
           ],
         ),
-        body: snap.connectionState != ConnectionState.done
-            ? const Center(child: CircularProgressIndicator())
-            : snap.hasError
-            ? ErrorRetry(snap.error!, _reload)
-            : d!.crews.isEmpty
-            ? EmptyState(
-                icon: Icons.groups_outlined,
-                title: 'Primero crea los grupos',
-                body: 'Agrega los grupos de trabajo y pon el precio por estructura y por panel.',
-                action: FilledButton.icon(
-                  onPressed: () async {
-                    await Navigator.push(context, MaterialPageRoute(builder: (_) => PlantSettings(data: d)));
-                    _reload();
-                  },
-                  icon: const Icon(Icons.tune),
-                  label: const Text('Grupos y precios'),
-                ),
-              )
-            : RefreshIndicator(
-                onRefresh: _reload,
-                child: switch (_tab) {
-                  0 => _TodayTab(data: d, onSaved: _reload),
-                  1 => _ProgressTab(data: d),
-                  _ => _PayTab(data: d, onChanged: _reload),
-                },
+        // Al recargar (por ejemplo, después de guardar) se sigue mostrando lo que había, con una barrita
+        // arriba; así no se borra la pantalla ni se pierde el día elegido.
+        body: d == null
+            ? (snap.hasError ? ErrorRetry(snap.error!, _reload) : const Center(child: CircularProgressIndicator()))
+            : Column(
+                children: [
+                  SizedBox(
+                    height: 2,
+                    child: snap.connectionState == ConnectionState.done ? null : const LinearProgressIndicator(),
+                  ),
+                  Expanded(child: _body(d)),
+                ],
               ),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _tab,
@@ -131,6 +120,29 @@ class _PlantHomeState extends State<PlantHome> {
       );
     },
   );
+
+  Widget _body(PlantData d) => d.crews.isEmpty
+      ? EmptyState(
+          icon: Icons.groups_outlined,
+          title: 'Primero crea los grupos',
+          body: 'Agrega los grupos de trabajo y pon el precio por estructura y por panel.',
+          action: FilledButton.icon(
+            onPressed: () async {
+              await Navigator.push(context, MaterialPageRoute(builder: (_) => PlantSettings(data: d)));
+              _reload();
+            },
+            icon: const Icon(Icons.tune),
+            label: const Text('Grupos y precios'),
+          ),
+        )
+      : RefreshIndicator(
+          onRefresh: _reload,
+          child: switch (_tab) {
+            0 => _TodayTab(data: d, onSaved: _reload),
+            1 => _ProgressTab(data: d),
+            _ => _PayTab(data: d, onChanged: _reload),
+          },
+        );
 }
 
 // ------------------------------------------------------------------ Hoy: registrar lo de cada grupo
