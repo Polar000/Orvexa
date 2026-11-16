@@ -5,8 +5,10 @@ import 'data.dart';
 import 'theme.dart';
 
 void toast(BuildContext context, String msg, {bool error = false}) {
+  // El mensaje nuevo reemplaza al anterior en vez de esperar su turno.
   ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(msg), backgroundColor: error ? Ox.red : Ox.darkGray));
+    ..clearSnackBars()
+    ..showSnackBar(SnackBar(content: Text(msg), backgroundColor: error ? Ox.red : Ox.darkGray));
 }
 
 /// Ejecuta una acción mostrando el error amigable si falla. Devuelve true si salió bien.

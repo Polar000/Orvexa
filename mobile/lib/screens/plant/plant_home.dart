@@ -492,6 +492,25 @@ class _TodayTabState extends State<_TodayTab> {
             ),
           ],
         ),
+        if (_day == today && _missingYesterday.isNotEmpty)
+          Card(
+            color: Ox.yellow.withValues(alpha: 0.1),
+            child: ListTile(
+              leading: const Icon(Icons.event_busy_outlined, color: Ox.yellow),
+              title: Text(
+                _missingYesterday.length == d.activeCrews.length
+                    ? 'Ayer no se registró nada'
+                    : 'Ayer faltó registrar ${_missingYesterday.length} grupo${_missingYesterday.length == 1 ? '' : 's'}',
+              ),
+              subtitle: Text(
+                _missingYesterday.length == d.activeCrews.length
+                    ? 'Toca para llenar el día de ayer.'
+                    : '${_missingYesterday.map((c) => c.name).join(', ')}. Toca para llenarlo.',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _setDay(today.subtract(const Duration(days: 1))),
+            ),
+          ),
         if (locked)
           Card(
             color: Ox.green.withValues(alpha: 0.1),
@@ -501,7 +520,14 @@ class _TodayTabState extends State<_TodayTab> {
               subtitle: Text('Ya se pagó; no se puede cambiar. Para corregirlo, deshaz el último pago en Pagos.'),
             ),
           ),
-        const SizedBox(height: 4),
+        if (!locked)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(4, 2, 4, 6),
+            child: Text(
+              'Toca + para sumar 1. Déjalo presionado para sumar 10.',
+              style: TextStyle(fontSize: 12, color: Ox.lightGray),
+            ),
+          ),
         for (final c in _crews)
           Card(
             child: Padding(
@@ -598,13 +624,7 @@ class _TodayTabState extends State<_TodayTab> {
       child: Row(
         children: [
           Expanded(child: Text(label, style: const TextStyle(color: Ox.lightGray))),
-          IconButton.filledTonal(
-            tooltip: 'Quitar uno',
-            iconSize: 26,
-            constraints: const BoxConstraints.tightFor(width: 52, height: 52),
-            onPressed: locked || _val(c) == 0 ? null : () => add(-1),
-            icon: const Icon(Icons.remove),
-          ),
+          _stepButton(Icons.remove, 'Quitar uno', locked || _val(c) == 0 ? null : add, -1),
           SizedBox(
             width: 76,
             child: TextField(
@@ -621,16 +641,45 @@ class _TodayTabState extends State<_TodayTab> {
               ),
             ),
           ),
-          IconButton.filled(
-            tooltip: 'Sumar uno',
-            iconSize: 26,
-            constraints: const BoxConstraints.tightFor(width: 52, height: 52),
-            onPressed: locked ? null : () => add(1),
-            icon: const Icon(Icons.add),
-          ),
+          _stepButton(Icons.add, 'Sumar uno', locked ? null : add, 1),
         ],
       ),
     );
+  }
+
+  /// Botón redondo del contador: un toque suma o quita 1; dejarlo presionado, 10.
+  Widget _stepButton(IconData icon, String tip, void Function(int)? add, int sign) {
+    final plus = sign > 0;
+    final on = add != null;
+    return Tooltip(
+      message: tip,
+      triggerMode: TooltipTriggerMode.manual, // dejar presionado es para sumar 10, no para ver la ayuda
+      child: Material(
+        color: !on ? Ox.darkGray.withValues(alpha: 0.5) : (plus ? Ox.yellow : Ox.darkGray),
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: on ? () => add(sign) : null,
+          onLongPress: on ? () => add(sign * 10) : null,
+          child: SizedBox(
+            width: 52,
+            height: 52,
+            child: Icon(icon, size: 26, color: !on ? Ox.lightGray.withValues(alpha: 0.4) : (plus ? Ox.black : Ox.white)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Grupos activos sin registro ayer (para no olvidar llenarlo). Vacío si ayer ya está pagado,
+  /// si la planta aún no tiene registros o si era domingo y nadie registró.
+  List<Crew> get _missingYesterday {
+    final d = widget.data;
+    final y = dayOnly(DateTime.now()).subtract(const Duration(days: 1));
+    if (d.isPaid(y) || !d.reports.any((r) => r.date.isBefore(y))) return [];
+    final missing = d.activeCrews.where((c) => d.reportOf(c.id, y) == null).toList();
+    if (missing.length == d.activeCrews.length && y.weekday == DateTime.sunday) return [];
+    return missing;
   }
 }
 

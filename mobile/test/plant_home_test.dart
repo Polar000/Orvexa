@@ -126,8 +126,34 @@ void main() {
     await t.pump();
     expect(find.text('9'), findsOneWidget);
     // En cero el botón de quitar no hace nada.
-    final minus = t.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.remove).at(2));
-    expect(minus.onPressed, isNull); // grupo 2 hoy no tiene nada
+    final minus = t.widget<InkWell>(find.widgetWithIcon(InkWell, Icons.remove).at(2));
+    expect(minus.onTap, isNull); // grupo 2 hoy no tiene nada
+    // Dejar presionado suma 10.
+    await t.longPress(find.byTooltip('Sumar uno').at(1)); // paneles del grupo 1: 200 → 210
+    await t.pump();
+    expect(find.text('210'), findsOneWidget);
+  });
+
+  testWidgets('avisa de los grupos que no registraron ayer y lleva a ese día', (t) async {
+    final base = data();
+    final old = CrewReport(
+      id: 'c',
+      crewId: 'g1',
+      date: today.subtract(const Duration(days: 3)),
+      structures: 1,
+      panels: 0,
+      amount: 15,
+    );
+    await open(
+      t,
+      loader: () async =>
+          PlantData(plant: base.plant, crews: base.crews, reports: [...base.reports, old], payouts: []),
+    );
+    expect(find.text('Ayer faltó registrar 4 grupos'), findsOneWidget); // solo el grupo 2 registró ayer
+    await t.tap(find.text('Ayer faltó registrar 4 grupos'));
+    await t.pumpAndSettle();
+    expect(find.text('8'), findsOneWidget); // ya está en ayer (grupo 2)
+    expect(find.textContaining('Ayer faltó'), findsNothing);
   });
 
   testWidgets('sin señal: se guarda en el teléfono, se muestra el aviso y no deja pagar', (t) async {
