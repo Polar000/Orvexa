@@ -1,14 +1,17 @@
 import 'dart:async';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:orvexa_app/calc.dart';
 import 'package:orvexa_app/models.dart';
+import 'package:orvexa_app/offline.dart';
 import 'package:orvexa_app/plant.dart';
 import 'package:orvexa_app/screens/plant/plant_home.dart';
 import 'package:orvexa_app/theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUpAll(() async {
@@ -34,10 +37,17 @@ void main() {
     payouts: [],
   );
 
-  Future<void> open(WidgetTester t, {Future<PlantData> Function()? loader}) async {
+  Future<void> open(WidgetTester t, {Future<PlantData> Function()? loader, OutboxSender? sender}) async {
     t.view.physicalSize = const Size(400, 860); // teléfono
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final outbox = Outbox(
+      sender: sender ?? (_) async {},
+      connectivity: StreamController<List<ConnectivityResult>>.broadcast().stream,
+    );
+    addTearDown(outbox.dispose);
+    await t.runAsync(() => outbox.init('e1'));
     await t.pumpWidget(
       MaterialApp(
         theme: orvexaTheme(),
@@ -51,6 +61,7 @@ void main() {
         home: PlantHome(
           me: Profile(id: 'e1', fullName: 'Carlos Martínez', role: UserRole.encargado, active: true),
           loader: loader ?? () async => data(),
+          outbox: outbox,
         ),
       ),
     );
@@ -102,5 +113,59 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(LinearProgressIndicator), findsNothing);
     expect(find.text('8'), findsOneWidget); // sigue en ayer
+  });
+
+  testWidgets('los botones + y − cambian el número y el total del día', (t) async {
+    await open(t);
+    await t.tap(find.byTooltip('Sumar uno').first); // estructuras del grupo 1: 10 → 11
+    await t.pump();
+    expect(find.text('11'), findsOneWidget);
+    expect(find.text('Q765.00', skipOffstage: false), findsOneWidget); // 750 + 15
+    await t.tap(find.byTooltip('Quitar uno').first);
+    await t.tap(find.byTooltip('Quitar uno').first);
+    await t.pump();
+    expect(find.text('9'), findsOneWidget);
+    // En cero el botón de quitar no hace nada.
+    final minus = t.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.remove).at(2));
+    expect(minus.onPressed, isNull); // grupo 2 hoy no tiene nada
+  });
+
+  testWidgets('sin señal: se guarda en el teléfono, se muestra el aviso y no deja pagar', (t) async {
+    await open(t, sender: (_) async => throw Exception('SocketException: Failed host lookup'));
+    await t.tap(find.byTooltip('Sumar uno').at(2)); // estructuras del grupo 2
+    await t.tap(find.byTooltip('Sumar uno').at(2));
+    await t.pump();
+    await t.tap(find.text('GUARDAR LO DE HOY'));
+    await t.pumpAndSettle();
+    expect(find.text('Guardado en el teléfono. Se enviará solo cuando haya señal.'), findsOneWidget);
+    expect(find.textContaining('Sin señal · 1 registro en el teléfono'), findsOneWidget);
+    expect(find.byIcon(Icons.cloud_upload_outlined), findsOneWidget); // marca en el grupo 2
+    expect(find.text('2'), findsOneWidget); // sigue mostrando lo guardado
+    // El avance ya cuenta lo guardado en el teléfono.
+    await t.tap(find.text('Avance'));
+    await t.pumpAndSettle();
+    expect(find.text('20 de 1,000 · faltan 980'), findsOneWidget);
+    // Pagar queda bloqueado hasta que se envíe.
+    t.state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger)).clearSnackBars();
+    await t.tap(find.text('Pagos'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('PAGAR HASTA…'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Hay 1 registro sin enviar'), findsOneWidget);
+    expect(find.text('PAGAR HASTA EL DÍA'), findsNothing);
+  });
+
+  testWidgets('con señal se envía de una vez', (t) async {
+    final sent = <OutboxItem>[];
+    await open(t, sender: (it) async => sent.add(it));
+    await t.tap(find.byTooltip('Sumar uno').at(4)); // estructuras del grupo 3
+    await t.pump();
+    await t.tap(find.text('GUARDAR LO DE HOY'));
+    await t.pumpAndSettle();
+    expect(find.text('Guardado'), findsOneWidget);
+    expect(sent, hasLength(1));
+    expect(sent.single.payload['crew_id'], 'g3');
+    expect(sent.single.payload['structures'], 1);
+    expect(find.textContaining('Sin señal'), findsNothing);
   });
 }

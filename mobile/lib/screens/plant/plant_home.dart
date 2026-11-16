@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../calc.dart';
 import '../../data.dart';
 import '../../models.dart';
+import '../../offline.dart';
 import '../../pdf_docs.dart';
 import '../../plant.dart';
 import '../../plant_report.dart';
@@ -25,7 +26,10 @@ class PlantHome extends StatefulWidget {
 
   /// Para pruebas: de dónde salen los datos.
   final Future<PlantData> Function()? loader;
-  const PlantHome({super.key, required this.me, this.fromAdmin = false, this.loader});
+
+  /// Para pruebas: dónde se guarda lo que no se ha enviado.
+  final Outbox? outbox;
+  const PlantHome({super.key, required this.me, this.fromAdmin = false, this.loader, this.outbox});
   @override
   State<PlantHome> createState() => _PlantHomeState();
 }
@@ -33,6 +37,36 @@ class PlantHome extends StatefulWidget {
 class _PlantHomeState extends State<PlantHome> {
   int _tab = 0;
   late Future<PlantData> _f = (widget.loader ?? PlantRepo.load)();
+  late final Outbox _outbox = widget.outbox ?? Outbox.instance;
+  DateTime? _seenSync;
+
+  // Datos ya unidos con lo pendiente; solo se rehacen si cambia algo, para no borrar lo que se está escribiendo.
+  PlantData? _base, _merged;
+  String _pendingSig = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _outbox.addListener(_onOutbox);
+    _outbox.init(widget.me.id);
+  }
+
+  @override
+  void dispose() {
+    _outbox.removeListener(_onOutbox);
+    super.dispose();
+  }
+
+  void _onOutbox() {
+    if (!mounted) return;
+    // Cuando se envió algo pendiente, recargar para ver los datos del servidor.
+    if (_outbox.lastSync != null && _outbox.lastSync != _seenSync && !_outbox.syncing) {
+      _seenSync = _outbox.lastSync;
+      _reload();
+    } else {
+      setState(() {});
+    }
+  }
 
   Future<void> _reload() async {
     final f = (widget.loader ?? PlantRepo.load)();
@@ -42,11 +76,23 @@ class _PlantHomeState extends State<PlantHome> {
     await f;
   }
 
+  PlantData? _withPending(PlantData? base) {
+    if (base == null) return null;
+    final pending = _outbox.pendingCrewDays;
+    final sig = pending.map((i) => '${i.id}:${i.payload['structures']}:${i.payload['panels']}').join(',');
+    if (!identical(base, _base) || sig != _pendingSig) {
+      _base = base;
+      _pendingSig = sig;
+      _merged = base.withPending(pending);
+    }
+    return _merged;
+  }
+
   @override
   Widget build(BuildContext context) => FutureBuilder<PlantData>(
     future: _f,
     builder: (context, snap) {
-      final d = snap.data;
+      final d = _withPending(snap.data);
       return Scaffold(
         appBar: AppBar(
           title: Row(
@@ -100,6 +146,7 @@ class _PlantHomeState extends State<PlantHome> {
                     height: 2,
                     child: snap.connectionState == ConnectionState.done ? null : const LinearProgressIndicator(),
                   ),
+                  ?_syncBanner(d),
                   Expanded(child: _body(d)),
                 ],
               ),
@@ -145,18 +192,155 @@ class _PlantHomeState extends State<PlantHome> {
       : RefreshIndicator(
           onRefresh: _reload,
           child: switch (_tab) {
-            0 => _TodayTab(data: d, onSaved: _reload),
+            0 => _TodayTab(data: d, outbox: _outbox, onSaved: _reload),
             1 => _ProgressTab(data: d),
-            _ => _PayTab(data: d, onChanged: _reload),
+            _ => _PayTab(data: d, pendingInPhone: _outbox.pendingCrewDays.length, onChanged: _reload),
           },
         );
+
+  /// Aviso arriba: sin señal, guardado en el teléfono o rechazado por el servidor.
+  Widget? _syncBanner(PlantData d) {
+    final items = _outbox.pendingCrewDays;
+    final failed = items.where((i) => i.error != null).length;
+    final pending = items.length - failed;
+    final offline = !_outbox.online || d.cachedAt != null;
+    if (items.isEmpty && !offline) return null;
+    final Color color;
+    final IconData icon;
+    final String text;
+    if (failed > 0) {
+      color = Ox.red;
+      icon = Icons.error_outline;
+      text = '$failed registro${failed == 1 ? '' : 's'} no se pudo guardar. Toca para ver.';
+    } else if (offline) {
+      color = Ox.yellow;
+      icon = Icons.cloud_off;
+      text = pending > 0
+          ? 'Sin señal · $pending registro${pending == 1 ? '' : 's'} en el teléfono. Se enviarán solos.'
+          : 'Sin señal · puedes seguir registrando, se guarda en el teléfono.';
+    } else {
+      color = Ox.blue;
+      icon = Icons.cloud_upload_outlined;
+      text = _outbox.syncing
+          ? 'Enviando $pending registro${pending == 1 ? '' : 's'}…'
+          : '$pending registro${pending == 1 ? '' : 's'} por enviar.';
+    }
+    return Material(
+      color: color.withValues(alpha: 0.14),
+      child: InkWell(
+        onTap: items.isEmpty ? null : _showPending,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: Row(
+            children: [
+              _outbox.syncing
+                  ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: color))
+                  : Icon(icon, color: color, size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  text,
+                  style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 13),
+                ),
+              ),
+              if (items.isNotEmpty) Icon(Icons.chevron_right, color: color, size: 18),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showPending() async {
+    final crews = _base?.crewById ?? {};
+    await showModalBottomSheet(
+      context: context,
+      backgroundColor: Ox.graphite,
+      isScrollControlled: true,
+      builder: (c) => ListenableBuilder(
+        listenable: _outbox,
+        builder: (c, _) {
+          final items = _outbox.pendingCrewDays;
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('Guardado en el teléfono', style: Theme.of(context).textTheme.titleLarge),
+                  const SizedBox(height: 4),
+                  const Text('Se envían solos cuando hay señal.', style: TextStyle(color: Ox.lightGray)),
+                  const SizedBox(height: 12),
+                  if (items.isEmpty) const Padding(padding: EdgeInsets.all(12), child: Text('Todo enviado ✓')),
+                  Flexible(
+                    child: ListView(
+                      shrinkWrap: true,
+                      children: [
+                        for (final it in items)
+                          Card(
+                            child: ListTile(
+                              leading: Icon(
+                                Icons.groups_outlined,
+                                color: it.error == null ? Ox.yellow : Ox.red,
+                              ),
+                              title: Text(
+                                '${crews[it.payload['crew_id']]?.name ?? 'Grupo'} · '
+                                '${fechaCorta(DateTime.parse(it.payload['report_date']))}',
+                              ),
+                              subtitle: Text(
+                                it.error ??
+                                    '${it.payload['structures']} estructuras · ${it.payload['panels']} paneles',
+                                style: TextStyle(color: it.error == null ? Ox.lightGray : Ox.red),
+                              ),
+                              trailing: it.error == null
+                                  ? null
+                                  : PopupMenuButton<String>(
+                                      color: Ox.graphite,
+                                      onSelected: (v) async {
+                                        if (v == 'retry') await _outbox.retry(it);
+                                        if (v == 'del' &&
+                                            c.mounted &&
+                                            await confirm(
+                                              c,
+                                              'Descartar',
+                                              '¿Borrar este registro del teléfono? No se guardará.',
+                                            )) {
+                                          await _outbox.discard(it);
+                                        }
+                                      },
+                                      itemBuilder: (_) => const [
+                                        PopupMenuItem(value: 'retry', child: Text('Reintentar')),
+                                        PopupMenuItem(value: 'del', child: Text('Descartar')),
+                                      ],
+                                    ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  FilledButton.icon(
+                    onPressed: _outbox.syncing || items.isEmpty ? null : _outbox.sync,
+                    icon: const Icon(Icons.sync),
+                    label: const Text('ENVIAR AHORA'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
 }
 
 // ------------------------------------------------------------------ Hoy: registrar lo de cada grupo
 class _TodayTab extends StatefulWidget {
   final PlantData data;
+  final Outbox outbox;
   final Future<void> Function() onSaved;
-  const _TodayTab({required this.data, required this.onSaved});
+  const _TodayTab({required this.data, required this.outbox, required this.onSaved});
   @override
   State<_TodayTab> createState() => _TodayTabState();
 }
@@ -212,23 +396,40 @@ class _TodayTabState extends State<_TodayTab> {
       widget.data.crews.where((c) => c.active || widget.data.reportOf(c.id, _day) != null).toList();
 
   Future<void> _save() async {
-    final rows = <({String crewId, int structures, int panels, String? notes})>[];
+    final plant = widget.data.plant;
+    final rows = <({String crewId, int structures, int panels, String? notes, double amount})>[];
     for (final c in _crews) {
       final s = _val(_s[c.id]), p = _val(_p[c.id]);
       final prev = widget.data.reportOf(c.id, _day);
       // Solo lo que cambió; un grupo en cero sin registro previo no se guarda.
       if (prev == null && s == 0 && p == 0) continue;
       if (prev != null && prev.structures == s && prev.panels == p) continue;
-      rows.add((crewId: c.id, structures: s, panels: p, notes: prev?.notes));
+      rows.add((
+        crewId: c.id,
+        structures: s,
+        panels: p,
+        notes: prev?.notes,
+        amount: s * plant.priceStructure + p * plant.pricePanel,
+      ));
     }
     if (rows.isEmpty) {
       toast(context, 'No hay cambios que guardar');
       return;
     }
     setState(() => _saving = true);
-    final ok = await guard(context, () => PlantRepo.saveDay(_day, rows), ok: 'Guardado');
-    if (mounted) setState(() => _saving = false);
-    if (ok) await widget.onSaved();
+    // Se guarda primero en el teléfono; si hay señal se envía de una vez.
+    final sent = await widget.outbox.saveCrewDay(_day, rows);
+    if (!mounted) return;
+    setState(() => _saving = false);
+    final failed = widget.outbox.pendingCrewDays.where((i) => i.error != null).firstOrNull;
+    if (sent) {
+      toast(context, 'Guardado');
+      await widget.onSaved();
+    } else if (failed != null) {
+      toast(context, failed.error!, error: true);
+    } else {
+      toast(context, 'Guardado en el teléfono. Se enviará solo cuando haya señal.');
+    }
   }
 
   @override
@@ -248,8 +449,8 @@ class _TodayTabState extends State<_TodayTab> {
           ? prev.amount
           : s * d.plant.priceStructure + p * d.plant.pricePanel;
     }
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+    final list = ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       children: [
         Row(
           children: [
@@ -308,54 +509,129 @@ class _TodayTabState extends State<_TodayTab> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    (c.leader ?? '').isEmpty ? c.name : '${c.name} · ${c.leader}',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 10),
                   Row(
                     children: [
-                      Expanded(child: _numField(_s[c.id]!, 'Estructuras', locked)),
-                      const SizedBox(width: 10),
-                      Expanded(child: _numField(_p[c.id]!, 'Paneles', locked)),
+                      Expanded(
+                        child: Text(
+                          (c.leader ?? '').isEmpty ? c.name : '${c.name} · ${c.leader}',
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      if (d.reportOf(c.id, _day)?.pending ?? false)
+                        const Tooltip(
+                          message: 'Guardado en el teléfono, falta enviar',
+                          child: Icon(Icons.cloud_upload_outlined, size: 18, color: Ox.yellow),
+                        ),
                     ],
                   ),
+                  const SizedBox(height: 6),
+                  _counter(_s[c.id]!, 'Estructuras', locked),
+                  _counter(_p[c.id]!, 'Paneles', locked),
                 ],
               ),
             ),
           ),
-        const SizedBox(height: 8),
-        Card(
-          color: Ox.yellow.withValues(alpha: 0.08),
-          child: ListTile(
-            title: Text('${number(totS)} estructuras · ${number(totP)} paneles'),
-            subtitle: const Text('Total del día'),
-            trailing: Text(
-              quetzal(totQ),
-              style: const TextStyle(fontWeight: FontWeight.w800, color: Ox.yellow, fontSize: 16),
+      ],
+    );
+    // Total del día y botón de guardar fijos abajo: siempre a la vista mientras se cuenta.
+    final bar = Material(
+      color: Ox.graphite,
+      elevation: 8,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Total del día', style: TextStyle(fontSize: 12, color: Ox.lightGray)),
+                      Text(
+                        '${number(totS)} estructuras · ${number(totP)} paneles',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
+                ),
+                Text(
+                  quetzal(totQ),
+                  style: const TextStyle(fontWeight: FontWeight.w800, color: Ox.yellow, fontSize: 18),
+                ),
+              ],
             ),
-          ),
+            if (!locked) ...[
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                onPressed: _saving ? null : _save,
+                icon: _saving
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.save_outlined),
+                label: Text(_day == today ? 'GUARDAR LO DE HOY' : 'GUARDAR ${fechaCorta(_day).toUpperCase()}'),
+              ),
+            ],
+          ],
         ),
-        const SizedBox(height: 12),
-        if (!locked)
-          FilledButton.icon(
-            onPressed: _saving ? null : _save,
-            icon: _saving
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.save_outlined),
-            label: Text(_day == today ? 'GUARDAR LO DE HOY' : 'GUARDAR ${fechaCorta(_day).toUpperCase()}'),
-          ),
+      ),
+    );
+    return Column(
+      children: [
+        Expanded(child: list),
+        bar,
       ],
     );
   }
 
-  Widget _numField(TextEditingController c, String label, bool locked) => TextField(
-    controller: c,
-    enabled: !locked,
-    keyboardType: TextInputType.number,
-    onChanged: (_) => setState(() {}),
-    decoration: InputDecoration(labelText: label, hintText: '0'),
-  );
+  /// Contador con botones grandes de − y +; el número también se puede escribir.
+  Widget _counter(TextEditingController c, String label, bool locked) {
+    void add(int n) {
+      final v = (_val(c) + n).clamp(0, 99999);
+      c.text = v == 0 ? '' : '$v';
+      setState(() {});
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: const TextStyle(color: Ox.lightGray))),
+          IconButton.filledTonal(
+            tooltip: 'Quitar uno',
+            iconSize: 26,
+            constraints: const BoxConstraints.tightFor(width: 52, height: 52),
+            onPressed: locked || _val(c) == 0 ? null : () => add(-1),
+            icon: const Icon(Icons.remove),
+          ),
+          SizedBox(
+            width: 76,
+            child: TextField(
+              controller: c,
+              enabled: !locked,
+              keyboardType: TextInputType.number,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                hintText: '0',
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(vertical: 10),
+              ),
+            ),
+          ),
+          IconButton.filled(
+            tooltip: 'Sumar uno',
+            iconSize: 26,
+            constraints: const BoxConstraints.tightFor(width: 52, height: 52),
+            onPressed: locked ? null : () => add(1),
+            icon: const Icon(Icons.add),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 // ------------------------------------------------------------------ Avance de la planta
@@ -479,8 +755,9 @@ class _ProgressTab extends StatelessWidget {
 // ------------------------------------------------------------------ Pagos a los grupos
 class _PayTab extends StatelessWidget {
   final PlantData data;
+  final int pendingInPhone; // registros guardados en el teléfono que aún no llegan al servidor
   final Future<void> Function() onChanged;
-  const _PayTab({required this.data, required this.onChanged});
+  const _PayTab({required this.data, required this.pendingInPhone, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -535,6 +812,16 @@ class _PayTab extends StatelessWidget {
   );
 
   Future<void> _pay(BuildContext context, DateTime from, DateTime today) async {
+    // Si algo sigue en el teléfono, el pago saldría sin ese trabajo.
+    if (pendingInPhone > 0) {
+      toast(
+        context,
+        'Hay $pendingInPhone registro${pendingInPhone == 1 ? '' : 's'} sin enviar. '
+        'Espera a tener señal para que entren en el pago.',
+        error: true,
+      );
+      return;
+    }
     // Elegir hasta qué día se paga (por defecto ayer si hoy todavía no hay registro, si no hoy).
     final hasToday = data.reports.any((r) => r.date == today);
     final initial = hasToday || from == today ? today : today.subtract(const Duration(days: 1));

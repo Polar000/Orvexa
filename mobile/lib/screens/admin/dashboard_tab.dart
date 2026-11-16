@@ -7,6 +7,7 @@ import '../../theme.dart';
 import '../../widgets.dart';
 import 'admin_shell.dart';
 import 'charts.dart';
+import 'payroll_screen.dart';
 import 'project_detail.dart';
 import 'projects_tab.dart';
 
@@ -60,6 +61,28 @@ class DashboardTab extends StatelessWidget {
                 !d.reports.any((r) => r.assignmentId == a.id && dayOnly(r.date) == today),
           )
           .toList();
+      // Ayer: el día ya terminó, así que lo que falta es un olvido.
+      final yesterday = today.subtract(const Duration(days: 1));
+      final missingYesterday = activeAsg
+          .where(
+            (a) =>
+                !dayOnly(a.startDate).isAfter(yesterday) &&
+                isWorkDay(yesterday, d.projectById[a.projectId]!.workDaysPerWeek) &&
+                !d.reports.any((r) => r.assignmentId == a.id && dayOnly(r.date) == yesterday),
+          )
+          .toList();
+      // Planilla: quincenas que ya terminaron y siguen sin pagar, y proyectos que esperan el pago para finalizar.
+      final payrollDue = <(Project, PayrollPeriod)>[];
+      final waitingPayroll = <Project>[];
+      for (final p in d.projects.where((p) => p.status != 'completado')) {
+        final overduePeriods = projectPayrollPeriods(d, p.id).where((per) => !per.paid && dayOnly(per.end).isBefore(today));
+        for (final per in overduePeriods) {
+          payrollDue.add((p, per));
+        }
+        final done = d.reports.where((r) => r.projectId == p.id).fold<int>(0, (a, r) => a + r.units);
+        if (p.totalUnits > 0 && done >= p.totalUnits) waitingPayroll.add(p);
+      }
+      payrollDue.sort((a, b) => a.$2.end.compareTo(b.$2.end));
       final inMaint = d.machines.where((m) => m.status == 'mantenimiento' || m.status == 'fuera_servicio').toList();
       final monthDown = downtimeSummary(d.reports.where((r) => r.date.year == now.year && r.date.month == now.month));
       final plansDue = planStatuses(d.plans, d.machineById).where((x) => x.state != PlanState.ok).toList();
@@ -102,6 +125,40 @@ class DashboardTab extends StatelessWidget {
                 icon: Icons.savings_outlined,
               ),
             ]),
+            if (payrollDue.isNotEmpty || waitingPayroll.isNotEmpty || missingYesterday.isNotEmpty) ...[
+              const SectionTitle('Pendientes'),
+              for (final (p, per) in payrollDue)
+                _alert(
+                  Icons.payments_outlined,
+                  Ox.red,
+                  'Planilla sin cerrar · ${p.name}',
+                  'La quincena del ${fechaCorta(per.start)} al ${fechaCorta(per.end)} ya terminó. Toca para cerrarla.',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => PayrollScreen(store: store, projectId: p.id)),
+                  ),
+                ),
+              for (final p in waitingPayroll)
+                _alert(
+                  Icons.flag_outlined,
+                  Ox.yellow,
+                  '${p.name} llegó al total',
+                  'Cierra la planilla para que el proyecto quede finalizado.',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => ProjectDetail(store: store, projectId: p.id)),
+                  ),
+                ),
+              if (missingYesterday.isNotEmpty)
+                _alert(
+                  Icons.event_busy_outlined,
+                  Ox.yellow,
+                  '${missingYesterday.length} máquina${missingYesterday.length == 1 ? '' : 's'} sin reporte ayer',
+                  missingYesterday
+                      .map((a) => '${d.machineById[a.machineId]?.name} (${d.personName(a.operatorId)})')
+                      .join(', '),
+                ),
+            ],
             if (missing.isNotEmpty || inMaint.isNotEmpty || overdue.isNotEmpty || plansDue.isNotEmpty) ...[
               const SectionTitle('Atención'),
               if (missing.isNotEmpty)
@@ -204,10 +261,12 @@ class DashboardTab extends StatelessWidget {
     },
   );
 
-  Widget _alert(IconData icon, Color color, String title, String body) => Padding(
+  Widget _alert(IconData icon, Color color, String title, String body, {VoidCallback? onTap}) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
     child: Card(
       child: ListTile(
+        onTap: onTap,
+        trailing: onTap == null ? null : const Icon(Icons.chevron_right),
         leading: Icon(icon, color: color),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
         subtitle: Text(body, maxLines: 2, overflow: TextOverflow.ellipsis),

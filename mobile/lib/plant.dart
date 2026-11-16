@@ -4,6 +4,7 @@
 import 'calc.dart';
 import 'data.dart';
 import 'models.dart';
+import 'offline.dart';
 
 double _d(dynamic v) => v == null ? 0 : (v is num ? v.toDouble() : double.tryParse(v.toString()) ?? 0);
 int _i(dynamic v) => v == null ? 0 : (v is num ? v.toInt() : int.tryParse(v.toString()) ?? 0);
@@ -52,6 +53,7 @@ class CrewReport {
   final int panels;
   final double amount; // Q, con el precio del día
   final String? notes;
+  final bool pending; // guardado en el teléfono, todavía sin enviar
   CrewReport({
     required this.id,
     required this.crewId,
@@ -60,8 +62,9 @@ class CrewReport {
     required this.panels,
     required this.amount,
     this.notes,
+    this.pending = false,
   });
-  factory CrewReport.fromMap(Map<String, dynamic> m) => CrewReport(
+  factory CrewReport.fromMap(Map<String, dynamic> m, {bool pending = false}) => CrewReport(
     id: m['id'],
     crewId: m['crew_id'],
     date: _day(m['report_date']),
@@ -69,6 +72,7 @@ class CrewReport {
     panels: _i(m['panels']),
     amount: _d(m['amount']),
     notes: m['notes'],
+    pending: pending,
   );
 }
 
@@ -115,7 +119,29 @@ class PlantData {
   final List<Crew> crews;
   final List<CrewReport> reports; // todos, del más reciente al más antiguo
   final List<CrewPayout> payouts; // del más reciente al más antiguo
-  PlantData({required this.plant, required this.crews, required this.reports, required this.payouts});
+  final DateTime? cachedAt; // sin señal: fecha de la copia guardada en el teléfono
+  PlantData({required this.plant, required this.crews, required this.reports, required this.payouts, this.cachedAt});
+
+  /// Lo del servidor más lo que sigue en el teléfono (lo del teléfono gana).
+  PlantData withPending(List<OutboxItem> pending) {
+    if (pending.isEmpty) return this;
+    final local = [
+      for (final it in pending) CrewReport.fromMap({...it.payload, 'id': it.id}, pending: true),
+    ];
+    final keys = {for (final r in local) '${r.crewId}|${dateKey(r.date)}'};
+    return PlantData(
+      plant: plant,
+      crews: crews,
+      reports: [
+        ...local,
+        ...reports.where((r) => !keys.contains('${r.crewId}|${dateKey(r.date)}')),
+      ]..sort((a, b) => b.date.compareTo(a.date)),
+      payouts: payouts,
+      cachedAt: cachedAt,
+    );
+  }
+
+  int get pendingCount => reports.where((r) => r.pending).length;
 
   late final Map<String, Crew> crewById = {for (final c in crews) c.id: c};
   List<Crew> get activeCrews => crews.where((c) => c.active).toList();
@@ -163,20 +189,40 @@ class PlantData {
 }
 
 class PlantRepo {
+  /// Con señal guarda una copia en el teléfono; sin señal usa la última copia.
   static Future<PlantData> load() async {
+    try {
+      final raw = await _fetch().timeout(const Duration(seconds: 20));
+      await LocalCache.put('plant', raw);
+      return fromRaw(raw);
+    } catch (e) {
+      if (!isNetworkError(e)) rethrow;
+      final c = await LocalCache.get('plant');
+      if (c == null) rethrow;
+      return fromRaw(Map<String, dynamic>.from(c.$1), cachedAt: c.$2);
+    }
+  }
+
+  static Future<Map<String, dynamic>> _fetch() async {
     final r = await Future.wait([
       db.from('plant').select().eq('id', 1).maybeSingle(),
       db.from('crews').select().order('name'),
       db.from('crew_reports').select().order('report_date', ascending: false),
       db.from('crew_payouts').select('*, crew_payout_lines(*)').order('end_date', ascending: false),
     ]);
-    List<Map<String, dynamic>> l(int i) => (r[i] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    return {'plant': r[0], 'crews': r[1], 'reports': r[2], 'payouts': r[3]};
+  }
+
+  static PlantData fromRaw(Map<String, dynamic> raw, {DateTime? cachedAt}) {
+    List<Map<String, dynamic>> l(String k) =>
+        ((raw[k] as List?) ?? []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
     return PlantData(
-      plant: r[0] == null ? Plant.empty : Plant.fromMap(Map<String, dynamic>.from(r[0] as Map)),
-      crews: l(1).map(Crew.fromMap).toList(),
-      reports: l(2).map(CrewReport.fromMap).toList(),
+      cachedAt: cachedAt,
+      plant: raw['plant'] == null ? Plant.empty : Plant.fromMap(Map<String, dynamic>.from(raw['plant'] as Map)),
+      crews: l('crews').map(Crew.fromMap).toList(),
+      reports: l('reports').map((m) => CrewReport.fromMap(m)).toList(),
       payouts: [
-        for (final m in l(3))
+        for (final m in l('payouts'))
           CrewPayout(
             id: m['id'],
             start: _day(m['start_date']),

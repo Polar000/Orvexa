@@ -81,6 +81,10 @@ typedef OutboxSender = Future<void> Function(OutboxItem item);
 
 const _tables = {'report': 'daily_reports', 'maintenance': 'maintenance_logs', 'fuel': 'fuel_logs'};
 
+/// Registro del día de un grupo de la planta: se identifica por grupo y fecha (no por id).
+const crewDayKind = 'crew_day';
+String crewDayKey(String crewId, String date) => 'crew|$crewId|$date';
+
 /// Campos solo para el teléfono (no van a la base).
 Map<String, dynamic> _dbPayload(OutboxItem it) {
   final p = Map<String, dynamic>.from(it.payload)
@@ -93,6 +97,20 @@ Map<String, dynamic> _dbPayload(OutboxItem it) {
 }
 
 Future<void> supabaseSender(OutboxItem it) async {
+  if (it.kind == crewDayKind) {
+    final p = it.payload;
+    await db
+        .from('crew_reports')
+        .upsert({
+          'crew_id': p['crew_id'],
+          'report_date': p['report_date'],
+          'structures': p['structures'],
+          'panels': p['panels'],
+          'notes': p['notes'],
+        }, onConflict: 'crew_id,report_date')
+        .timeout(const Duration(seconds: 20));
+    return;
+  }
   final table = _tables[it.kind]!;
   // 1) Fotos primero (si se corta, se reintenta y se sobrescribe la misma ruta).
   final pend = (it.payload['_photos_pending'] as List? ?? []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
@@ -295,6 +313,42 @@ class Outbox extends ChangeNotifier {
     await sync();
     return !items.any((i) => i.id == item.id);
   }
+
+  /// Planta: guarda lo de un día (un registro por grupo) en el teléfono y lo intenta enviar.
+  /// [amount] es solo para mostrarlo mientras está pendiente; el servidor pone el precio.
+  /// Devuelve true si todo llegó al servidor.
+  Future<bool> saveCrewDay(
+    DateTime day,
+    List<({String crewId, int structures, int panels, String? notes, double amount})> rows,
+  ) async {
+    final keys = <String>{};
+    for (final r in rows) {
+      final key = crewDayKey(r.crewId, dateKey(day));
+      keys.add(key);
+      final payload = <String, dynamic>{
+        'crew_id': r.crewId,
+        'report_date': dateKey(day),
+        'structures': r.structures,
+        'panels': r.panels,
+        'notes': r.notes,
+        'amount': r.amount,
+      };
+      final it = items.where((i) => i.id == key).firstOrNull;
+      if (it != null) {
+        it.payload = payload; // corrige lo que aún no se envía
+        it.error = null;
+      } else {
+        items.add(OutboxItem(id: key, kind: crewDayKind, op: 'upsert', payload: payload));
+      }
+    }
+    await _persist();
+    notifyListeners();
+    await sync();
+    return !items.any((i) => keys.contains(i.id));
+  }
+
+  /// Registros de la planta que siguen en el teléfono.
+  List<OutboxItem> get pendingCrewDays => items.where((i) => i.kind == crewDayKind).toList();
 
   /// Une fotos locales con su ruta final; conserva la ruta de las que ya estaban.
   List<Map<String, String>> _photoPairs(String prefix, List<String> locals, dynamic prev) {
