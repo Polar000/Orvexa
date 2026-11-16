@@ -7,7 +7,10 @@ import '../../widgets.dart';
 /// Datos de la planta (nombre, totales, precios) y los grupos de trabajo.
 class PlantSettings extends StatefulWidget {
   final PlantData data;
-  const PlantSettings({super.key, required this.data});
+
+  /// Sin señal: se puede ver, pero los cambios necesitan conexión.
+  final bool offline;
+  const PlantSettings({super.key, required this.data, this.offline = false});
   @override
   State<PlantSettings> createState() => _PlantSettingsState();
 }
@@ -131,17 +134,28 @@ class _PlantSettingsState extends State<PlantSettings> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Grupos y precios')),
-    floatingActionButton: FloatingActionButton.extended(
-      heroTag: 'crewFab',
-      onPressed: () => _editCrew(),
-      icon: const Icon(Icons.group_add_outlined),
-      label: const Text('Grupo', style: TextStyle(fontWeight: FontWeight.w800)),
-    ),
+    floatingActionButton: widget.offline
+        ? null
+        : FloatingActionButton.extended(
+            heroTag: 'crewFab',
+            onPressed: () => _editCrew(),
+            icon: const Icon(Icons.group_add_outlined),
+            label: const Text('Grupo', style: TextStyle(fontWeight: FontWeight.w800)),
+          ),
     body: Form(
       key: _key,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
         children: [
+          if (widget.offline)
+            Card(
+              color: Ox.yellow.withValues(alpha: 0.1),
+              child: const ListTile(
+                leading: Icon(Icons.cloud_off, color: Ox.yellow),
+                title: Text('Sin señal'),
+                subtitle: Text('Para cambiar grupos, totales o precios necesitas conexión a internet.'),
+              ),
+            ),
           Field(_name, 'Nombre de la planta', required: true),
           const SectionTitle('Total de la planta'),
           Row(
@@ -160,7 +174,7 @@ class _PlantSettingsState extends State<PlantSettings> {
             ],
           ),
           FilledButton.icon(
-            onPressed: _saving ? null : _savePlant,
+            onPressed: _saving || widget.offline ? null : _savePlant,
             icon: const Icon(Icons.save_outlined),
             label: const Text('GUARDAR PLANTA'),
           ),
@@ -182,8 +196,8 @@ class _PlantSettingsState extends State<PlantSettings> {
                     if (!c.active) 'Inactivo',
                   ].join(' · '),
                 ),
-                trailing: const Icon(Icons.edit_outlined, size: 18),
-                onTap: () => _editCrew(c),
+                trailing: widget.offline ? null : const Icon(Icons.edit_outlined, size: 18),
+                onTap: widget.offline ? null : () => _editCrew(c),
               ),
             ),
         ],

@@ -126,7 +126,7 @@ Uint8List plantProgressXlsx(PlantSummary s) {
     XSheet(
       'Detalle',
       [
-        [b('Fecha'), b('Grupo'), b('Estructuras'), b('Paneles'), b('Monto'), b('Pagado')],
+        [b('Fecha'), b('Grupo'), b('Estructuras'), b('Paneles'), b('Monto'), b('Pagado'), b('Nota')],
         for (final r in detail)
           [
             XDate(r.date),
@@ -135,9 +135,10 @@ Uint8List plantProgressXlsx(PlantSummary s) {
             r.panels,
             XMoney(r.amount),
             d.isPaid(r.date) ? 'Sí' : 'No',
+            r.notes ?? '',
           ],
       ],
-      widths: [13, 20, 13, 12, 14, 9],
+      widths: [13, 20, 13, 12, 14, 9, 36],
     ),
   ]);
 }

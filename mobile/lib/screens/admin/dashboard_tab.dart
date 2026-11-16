@@ -8,12 +8,16 @@ import '../../widgets.dart';
 import 'admin_shell.dart';
 import 'charts.dart';
 import 'payroll_screen.dart';
+import 'plant_card.dart';
 import 'project_detail.dart';
 import 'projects_tab.dart';
 
 class DashboardTab extends StatelessWidget {
   final AdminStore store;
-  const DashboardTab({super.key, required this.store});
+
+  /// Quién está viendo el panel; con esto se muestra el resumen de la planta.
+  final Profile? me;
+  const DashboardTab({super.key, required this.store, this.me});
 
   @override
   Widget build(BuildContext context) => StoreBuilder(
@@ -190,6 +194,7 @@ class DashboardTab extends StatelessWidget {
                   overdue.map((e) => '${e.description} ${money0(e.amount)}').join(', '),
                 ),
             ],
+            if (me != null) PlantCard(me: me!),
             if (monthDown.lines.isNotEmpty) ...[
               const SectionTitle('Paros del mes'),
               Card(

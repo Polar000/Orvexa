@@ -72,9 +72,10 @@ void main() {
     await open(t);
     expect(find.text('Planta Solara'), findsOneWidget);
     expect(find.text('Grupo 1 · Jefe 1'), findsOneWidget);
-    expect(find.text('Grupo 5 · Jefe 5', skipOffstage: false), findsOneWidget);
     expect(find.text('10'), findsOneWidget); // estructuras del grupo 1 hoy
-    expect(find.text('Q750.00', skipOffstage: false), findsOneWidget);
+    expect(find.text('Q750.00'), findsOneWidget); // total del día, fijo abajo
+    await t.scrollUntilVisible(find.text('Grupo 5 · Jefe 5'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Grupo 5 · Jefe 5'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 
@@ -184,14 +185,37 @@ void main() {
   testWidgets('con señal se envía de una vez', (t) async {
     final sent = <OutboxItem>[];
     await open(t, sender: (it) async => sent.add(it));
-    await t.tap(find.byTooltip('Sumar uno').at(4)); // estructuras del grupo 3
+    await t.tap(find.byTooltip('Sumar uno').at(2)); // estructuras del grupo 2
     await t.pump();
     await t.tap(find.text('GUARDAR LO DE HOY'));
     await t.pumpAndSettle();
     expect(find.text('Guardado'), findsOneWidget);
     expect(sent, hasLength(1));
-    expect(sent.single.payload['crew_id'], 'g3');
+    expect(sent.single.payload['crew_id'], 'g2');
     expect(sent.single.payload['structures'], 1);
     expect(find.textContaining('Sin señal'), findsNothing);
+  });
+
+  testWidgets('la nota del día se guarda junto con el conteo', (t) async {
+    final sent = <OutboxItem>[];
+    await open(t, sender: (it) async => sent.add(it));
+    await t.tap(find.byTooltip('Agregar nota').first); // grupo 1
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).last, 'Llovió en la tarde');
+    await t.tap(find.text('Listo'));
+    await t.pumpAndSettle();
+    expect(find.text('Nota: Llovió en la tarde'), findsOneWidget);
+    await t.tap(find.text('GUARDAR LO DE HOY'));
+    await t.pumpAndSettle();
+    expect(sent.single.payload['crew_id'], 'g1');
+    expect(sent.single.payload['notes'], 'Llovió en la tarde');
+    expect(sent.single.payload['structures'], 10); // el conteo no cambia
+  });
+
+  testWidgets('Avance muestra la fecha estimada de terminación', (t) async {
+    await open(t);
+    await t.tap(find.text('Avance'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('A este paso termina el'), findsNWidgets(2)); // estructuras y paneles
   });
 }

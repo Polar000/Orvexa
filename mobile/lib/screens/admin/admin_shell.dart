@@ -83,7 +83,7 @@ class _AdminShellState extends State<AdminShell> {
   @override
   Widget build(BuildContext context) {
     final tabs = [
-      DashboardTab(store: store),
+      DashboardTab(store: store, me: widget.me),
       ProjectsTab(store: store),
       MachinesTab(store: store),
       PeopleTab(store: store, me: widget.me),

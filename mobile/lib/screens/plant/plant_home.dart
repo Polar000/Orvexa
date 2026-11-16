@@ -79,7 +79,7 @@ class _PlantHomeState extends State<PlantHome> {
   PlantData? _withPending(PlantData? base) {
     if (base == null) return null;
     final pending = _outbox.pendingCrewDays;
-    final sig = pending.map((i) => '${i.id}:${i.payload['structures']}:${i.payload['panels']}').join(',');
+    final sig = pending.map((i) => '${i.id}:${i.payload['structures']}:${i.payload['panels']}:${i.payload['notes']}').join(',');
     if (!identical(base, _base) || sig != _pendingSig) {
       _base = base;
       _pendingSig = sig;
@@ -120,7 +120,7 @@ class _PlantHomeState extends State<PlantHome> {
                 tooltip: 'Grupos y precios',
                 icon: const Icon(Icons.tune),
                 onPressed: () async {
-                  await Navigator.push(context, MaterialPageRoute(builder: (_) => PlantSettings(data: d)));
+                  await Navigator.push(context, MaterialPageRoute(builder: (_) => PlantSettings(data: d, offline: !_outbox.online || d.cachedAt != null)));
                   _reload();
                 },
               ),
@@ -182,7 +182,7 @@ class _PlantHomeState extends State<PlantHome> {
           body: 'Agrega los grupos de trabajo y pon el precio por estructura y por panel.',
           action: FilledButton.icon(
             onPressed: () async {
-              await Navigator.push(context, MaterialPageRoute(builder: (_) => PlantSettings(data: d)));
+              await Navigator.push(context, MaterialPageRoute(builder: (_) => PlantSettings(data: d, offline: !_outbox.online || d.cachedAt != null)));
               _reload();
             },
             icon: const Icon(Icons.tune),
@@ -349,6 +349,7 @@ class _TodayTabState extends State<_TodayTab> {
   DateTime _day = dayOnly(DateTime.now());
   final _s = <String, TextEditingController>{};
   final _p = <String, TextEditingController>{};
+  final _notes = <String, String>{}; // nota del día por grupo
   bool _saving = false;
 
   @override
@@ -377,6 +378,7 @@ class _TodayTabState extends State<_TodayTab> {
       final r = widget.data.reportOf(c.id, _day);
       (_s[c.id] ??= TextEditingController()).text = r == null || r.structures == 0 ? '' : '${r.structures}';
       (_p[c.id] ??= TextEditingController()).text = r == null || r.panels == 0 ? '' : '${r.panels}';
+      _notes[c.id] = r?.notes ?? '';
     }
   }
 
@@ -402,13 +404,14 @@ class _TodayTabState extends State<_TodayTab> {
       final s = _val(_s[c.id]), p = _val(_p[c.id]);
       final prev = widget.data.reportOf(c.id, _day);
       // Solo lo que cambió; un grupo en cero sin registro previo no se guarda.
-      if (prev == null && s == 0 && p == 0) continue;
-      if (prev != null && prev.structures == s && prev.panels == p) continue;
+      final note = (_notes[c.id] ?? '').trim();
+      if (prev == null && s == 0 && p == 0 && note.isEmpty) continue;
+      if (prev != null && prev.structures == s && prev.panels == p && (prev.notes ?? '') == note) continue;
       rows.add((
         crewId: c.id,
         structures: s,
         panels: p,
-        notes: prev?.notes,
+        notes: note.isEmpty ? null : note,
         amount: s * plant.priceStructure + p * plant.pricePanel,
       ));
     }
@@ -548,11 +551,23 @@ class _TodayTabState extends State<_TodayTab> {
                           message: 'Guardado en el teléfono, falta enviar',
                           child: Icon(Icons.cloud_upload_outlined, size: 18, color: Ox.yellow),
                         ),
+                      if (!locked)
+                        IconButton(
+                          tooltip: (_notes[c.id] ?? '').isEmpty ? 'Agregar nota' : 'Cambiar nota',
+                          visualDensity: VisualDensity.compact,
+                          icon: Icon(
+                            (_notes[c.id] ?? '').isEmpty ? Icons.add_comment_outlined : Icons.sticky_note_2,
+                            size: 20,
+                            color: (_notes[c.id] ?? '').isEmpty ? Ox.lightGray : Ox.yellow,
+                          ),
+                          onPressed: () => _editNote(c),
+                        ),
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 2),
                   _counter(_s[c.id]!, 'Estructuras', locked),
                   _counter(_p[c.id]!, 'Paneles', locked),
+                  _noteRow(c, locked),
                 ],
               ),
             ),
@@ -647,6 +662,48 @@ class _TodayTabState extends State<_TodayTab> {
     );
   }
 
+  /// Nota del día de un grupo (por qué fue un día bajo, por ejemplo). Se guarda junto con el conteo.
+  Widget _noteRow(Crew c, bool locked) {
+    final note = _notes[c.id] ?? '';
+    if (note.isEmpty) return const SizedBox.shrink();
+    return InkWell(
+      onTap: locked ? null : () => _editNote(c),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Text(
+          'Nota: $note',
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 13, color: Ox.lightGray),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _editNote(Crew c) async {
+    final ctrl = TextEditingController(text: _notes[c.id] ?? '');
+    final r = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Ox.graphite,
+        title: Text('Nota de ${c.name}'),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          maxLines: 3,
+          maxLength: 200,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(hintText: 'Por ejemplo: llovió, no llegó material…'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: const Text('Listo')),
+        ],
+      ),
+    );
+    if (r != null && mounted) setState(() => _notes[c.id] = r);
+  }
+
   /// Botón redondo del contador: un toque suma o quita 1; dejarlo presionado, 10.
   Widget _stepButton(IconData icon, String tip, void Function(int)? add, int sign) {
     final plus = sign > 0;
@@ -731,8 +788,20 @@ class _ProgressTab extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        _progressCard(context, 'Estructuras', d.structuresDone, d.plant.totalStructures),
-        _progressCard(context, 'Paneles', d.panelsDone, d.plant.totalPanels),
+        _progressCard(
+          context,
+          'Estructuras',
+          d.structuresDone,
+          d.plant.totalStructures,
+          d.estimate((r) => r.structures, d.plant.totalStructures),
+        ),
+        _progressCard(
+          context,
+          'Paneles',
+          d.panelsDone,
+          d.plant.totalPanels,
+          d.estimate((r) => r.panels, d.plant.totalPanels),
+        ),
         Card(
           child: ListTile(
             leading: const Icon(Icons.today_outlined, color: Ox.yellow),
@@ -766,7 +835,13 @@ class _ProgressTab extends StatelessWidget {
     );
   }
 
-  Widget _progressCard(BuildContext context, String label, int done, int total) {
+  Widget _progressCard(
+    BuildContext context,
+    String label,
+    int done,
+    int total,
+    ({double perDay, DateTime end})? eta,
+  ) {
     final pct = total > 0 ? (done / total).clamp(0.0, 1.0) : 0.0;
     return Card(
       child: Padding(
@@ -794,6 +869,19 @@ class _ProgressTab extends StatelessWidget {
                   : '${number(done)} hechas · pon el total de la planta en Grupos y precios',
               style: const TextStyle(fontSize: 12, color: Ox.lightGray),
             ),
+            if (total > 0 && done >= total)
+              const Padding(
+                padding: EdgeInsets.only(top: 6),
+                child: Text('Terminado', style: TextStyle(fontWeight: FontWeight.w700, color: Ox.green)),
+              ),
+            if (eta != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  'A este paso termina el ${fecha(eta.end)} · unas ${number(eta.perDay.round())} por día',
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
+              ),
           ],
         ),
       ),

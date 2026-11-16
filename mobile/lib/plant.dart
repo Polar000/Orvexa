@@ -156,6 +156,28 @@ class PlantData {
   CrewReport? reportOf(String crewId, DateTime day) =>
       reports.where((r) => r.crewId == crewId && r.date == dayOnly(day)).firstOrNull;
 
+  /// Ritmo de los últimos 14 días (por día de calendario, así ya cuenta los descansos) y la fecha en
+  /// que se llegaría a [total] a ese paso. Null si no hay total, ya se terminó o no hay trabajo reciente.
+  ({double perDay, DateTime end})? estimate(int Function(CrewReport) pick, int total, {DateTime? now}) {
+    if (total <= 0 || reports.isEmpty) return null;
+    final done = reports.fold(0, (a, r) => a + pick(r));
+    if (done >= total) return null;
+    final today = dayOnly(now ?? DateTime.now());
+    // Si hoy todavía no se registra nada, el ritmo se mide hasta ayer.
+    final last = reports.any((r) => r.date == today) ? today : today.subtract(const Duration(days: 1));
+    final first = reports.map((r) => r.date).reduce((a, b) => a.isBefore(b) ? a : b);
+    var from = last.subtract(const Duration(days: 13));
+    if (first.isAfter(from)) from = first;
+    final days = last.difference(from).inDays + 1;
+    if (days <= 0) return null;
+    final recent = reports
+        .where((r) => !r.date.isBefore(from) && !r.date.isAfter(last))
+        .fold(0, (a, r) => a + pick(r));
+    if (recent <= 0) return null;
+    final perDay = recent / days;
+    return (perDay: perDay, end: today.add(Duration(days: ((total - done) / perDay).ceil())));
+  }
+
   /// Primer día que entraría en el próximo pago.
   DateTime? get nextPayStart {
     if (paidUntil != null) return paidUntil!.add(const Duration(days: 1));
