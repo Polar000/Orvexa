@@ -75,7 +75,8 @@ class Repo {
   static Future<void> bootstrapAdmin(String fullName, String username, String password) =>
       _adminUsers({'action': 'bootstrap', 'full_name': fullName, 'username': username, 'password': password});
 
-  static Future<void> createUser({
+  /// Crea el usuario y devuelve su id.
+  static Future<String> createUser({
     required String fullName,
     required String username,
     required String password,
@@ -90,9 +91,10 @@ class Repo {
       'role': role == UserRole.encargado ? UserRole.operador.name : role.name,
       if (phone != null && phone.isNotEmpty) 'phone': phone,
     });
-    if (role == UserRole.encargado && created['id'] != null) {
-      await updateUser(created['id'].toString(), {'role': role.name});
-    }
+    final id = created['id']?.toString();
+    if (id == null) throw AppError('No se pudo crear el usuario');
+    if (role == UserRole.encargado) await updateUser(id, {'role': role.name});
+    return id;
   }
 
   static Future<void> updateUser(String id, Map<String, dynamic> patch) =>

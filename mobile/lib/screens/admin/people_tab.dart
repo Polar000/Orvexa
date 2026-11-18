@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../calc.dart';
 import '../../data.dart';
 import '../../models.dart';
+import '../../person_docs.dart';
 import '../../theme.dart';
 import '../../widgets.dart';
 import 'admin_shell.dart';
@@ -115,7 +116,8 @@ class PersonForm extends StatefulWidget {
   final AdminStore store;
   final Profile? person;
   final Profile? me;
-  const PersonForm({super.key, required this.store, this.person, this.me});
+  final DocsApi docsApi;
+  const PersonForm({super.key, required this.store, this.person, this.me, this.docsApi = const SupabaseDocsApi()});
   @override
   State<PersonForm> createState() => _PersonFormState();
 }
@@ -130,19 +132,22 @@ class _PersonFormState extends State<PersonForm> {
   late UserRole _role = p?.role ?? UserRole.operador;
   late bool _active = p?.active ?? true;
   bool _busy = false;
+  var _pendingDocs = <PendingDoc>[];
 
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     setState(() => _busy = true);
+    var failedDocs = <PendingDoc>[];
     final ok = await guard(context, () async {
       if (p == null) {
-        await Repo.createUser(
+        final id = await Repo.createUser(
           fullName: _name.text.trim(),
           username: _user.text.trim(),
           password: _pass.text,
           role: _role,
           phone: _phone.text.trim(),
         );
+        failedDocs = await uploadPending(widget.docsApi, id, _pendingDocs);
       } else {
         await Repo.updateUser(p!.id, {
           'full_name': _name.text.trim(),
@@ -155,6 +160,14 @@ class _PersonFormState extends State<PersonForm> {
     }, ok: p == null ? 'Usuario creado' : 'Usuario actualizado');
     if (!mounted) return;
     setState(() => _busy = false);
+    if (ok && failedDocs.isNotEmpty) {
+      toast(
+        context,
+        'Usuario creado, pero ${failedDocs.length == 1 ? 'un documento no se subió' : '${failedDocs.length} documentos no se subieron'}. '
+        'Ábrelo y agrégalos de nuevo.',
+        error: true,
+      );
+    }
     if (ok) {
       widget.store.reload();
       Navigator.pop(context, true);
@@ -223,7 +236,14 @@ class _PersonFormState extends State<PersonForm> {
                   onChanged: (v) => setState(() => _active = v),
                 ),
               ),
-            const SizedBox(height: 16),
+            const SectionTitle('Documentos'),
+            PersonDocsSection(
+              personId: p?.id,
+              pending: _pendingDocs,
+              onPendingChanged: (l) => setState(() => _pendingDocs = l),
+              api: widget.docsApi,
+            ),
+            const SizedBox(height: 24),
             FilledButton(
               onPressed: _busy ? null : _save,
               child: _busy ? const CircularProgressIndicator(color: Ox.black) : const Text('GUARDAR'),
