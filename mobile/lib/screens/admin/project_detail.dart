@@ -1,4 +1,3 @@
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../../calc.dart';
@@ -13,6 +12,7 @@ import '../../pdf_docs.dart';
 import '../operator/report_form.dart';
 import 'admin_shell.dart';
 import 'assignment_form.dart';
+import 'charts.dart';
 import 'payroll_screen.dart';
 import 'project_form.dart';
 
@@ -483,92 +483,21 @@ class ProjectDetail extends StatelessWidget {
   );
 
   Widget _dailyChart(List<DailyReport> reports, Project p) {
-    final byDay = <String, int>{};
-    for (final r in reports) {
-      byDay.update(dateKey(r.date), (v) => v + r.units, ifAbsent: () => r.units);
-    }
-    final keys = byDay.keys.toList()..sort();
-    final last = keys.length > 21 ? keys.sublist(keys.length - 21) : keys;
-    final maxY = [...last.map((k) => byDay[k]!.toDouble()), p.dailyTarget.toDouble()].reduce((a, b) => a > b ? a : b);
-    return SizedBox(
+    // Días seguidos hasta hoy; si el proyecto ya no reporta desde hace rato,
+    // hasta su último reporte.
+    final today = dayOnly(DateTime.now());
+    final lastReport = reports.map((r) => dayOnly(r.date)).fold<DateTime?>(
+      null,
+      (a, b) => a == null || b.isAfter(a) ? b : a,
+    );
+    final end = lastReport != null && today.difference(lastReport).inDays > 20 ? lastReport : today;
+    return ProductionChart(
+      reports: reports,
+      days: 21,
+      target: p.dailyTarget,
+      unit: p.unitName,
+      end: end,
       height: 200,
-      child: BarChart(
-        BarChartData(
-          maxY: maxY * 1.15 + 1,
-          gridData: FlGridData(
-            drawVerticalLine: false,
-            getDrawingHorizontalLine: (_) => const FlLine(color: Ox.darkGray, strokeWidth: 1),
-          ),
-          borderData: FlBorderData(show: false),
-          extraLinesData: ExtraLinesData(
-            horizontalLines: [
-              if (p.dailyTarget > 0)
-                HorizontalLine(
-                  y: p.dailyTarget.toDouble(),
-                  color: Ox.lightGray,
-                  strokeWidth: 1,
-                  dashArray: [4, 4],
-                  label: HorizontalLineLabel(
-                    show: true,
-                    alignment: Alignment.topRight,
-                    style: const TextStyle(color: Ox.lightGray, fontSize: 10),
-                    labelResolver: (_) => 'meta',
-                  ),
-                ),
-            ],
-          ),
-          titlesData: FlTitlesData(
-            topTitles: const AxisTitles(),
-            rightTitles: const AxisTitles(),
-            leftTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                reservedSize: 36,
-                getTitlesWidget: (v, m) => v == m.max
-                    ? const SizedBox.shrink()
-                    : Text(number(v.round()), style: const TextStyle(fontSize: 10, color: Ox.lightGray)),
-              ),
-            ),
-            bottomTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                reservedSize: 22,
-                getTitlesWidget: (v, m) {
-                  final i = v.toInt();
-                  if (i < 0 || i >= last.length || (last.length > 10 && i % 3 != 0)) return const SizedBox.shrink();
-                  final d = DateTime.parse(last[i]);
-                  return Text('${d.day}/${d.month}', style: const TextStyle(fontSize: 10, color: Ox.lightGray));
-                },
-              ),
-            ),
-          ),
-          barTouchData: BarTouchData(
-            touchTooltipData: BarTouchTooltipData(
-              getTooltipColor: (_) => Ox.darkGray,
-              getTooltipItem: (g, _, r, _) => BarTooltipItem(
-                '${number(r.toY.round())} ${p.unitName}',
-                const TextStyle(color: Ox.white, fontWeight: FontWeight.w700, fontSize: 12),
-              ),
-            ),
-          ),
-          barGroups: [
-            for (var i = 0; i < last.length; i++)
-              BarChartGroupData(
-                x: i,
-                barRods: [
-                  BarChartRodData(
-                    toY: byDay[last[i]]!.toDouble(),
-                    width: last.length > 14 ? 8 : 14,
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
-                    color: p.dailyTarget > 0 && byDay[last[i]]! >= p.dailyTarget
-                        ? Ox.yellow
-                        : Ox.yellow.withValues(alpha: 0.5),
-                  ),
-                ],
-              ),
-          ],
-        ),
-      ),
     );
   }
 
