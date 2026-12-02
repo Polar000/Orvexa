@@ -283,6 +283,7 @@ class Field extends StatelessWidget {
   final int maxLines;
   final bool obscure;
   final bool enabled;
+  final TextInputType? keyboard;
   final String? Function(String?)? validator;
   const Field(
     this.controller,
@@ -297,6 +298,7 @@ class Field extends StatelessWidget {
     this.maxLines = 1,
     this.obscure = false,
     this.enabled = true,
+    this.keyboard,
     this.validator,
   });
   @override
@@ -307,7 +309,7 @@ class Field extends StatelessWidget {
       enabled: enabled,
       obscureText: obscure,
       maxLines: obscure ? 1 : maxLines,
-      keyboardType: number ? TextInputType.numberWithOptions(decimal: decimal) : null,
+      keyboardType: number ? TextInputType.numberWithOptions(decimal: decimal) : keyboard,
       inputFormatters: number
           ? [FilteringTextInputFormatter.allow(decimal ? RegExp(r'[0-9.]') : RegExp(r'[0-9]'))]
           : null,

@@ -10,6 +10,7 @@ import 'finance_tab.dart';
 import 'machines_tab.dart';
 import 'people_tab.dart';
 import 'projects_tab.dart';
+import 'website_screen.dart';
 import '../plant/plant_home.dart';
 
 /// Datos del admin compartidos entre pestañas y pantallas de detalle.
@@ -112,6 +113,10 @@ class _AdminShellState extends State<AdminShell> {
                 );
                 return;
               }
+              if (v == 'web' && context.mounted) {
+                await Navigator.push(context, MaterialPageRoute(builder: (_) => const WebsiteScreen()));
+                return;
+              }
               if (v == 'out' &&
                   context.mounted &&
                   await confirm(context, 'Cerrar sesión', '¿Salir de la app?', action: 'Salir')) {
@@ -126,6 +131,14 @@ class _AdminShellState extends State<AdminShell> {
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(Icons.solar_power_outlined),
                   title: Text('Planta: grupos y paneleo'),
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'web',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.language),
+                  title: Text('Página web'),
                 ),
               ),
               const PopupMenuItem(value: 'out', child: Text('Cerrar sesión')),

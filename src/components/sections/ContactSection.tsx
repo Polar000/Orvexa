@@ -5,7 +5,7 @@ import { AlertTriangle, ArrowRight, CheckCircle2, Mail, MapPin, MessageCircle, P
 import { MachineStage } from "@/components/ui/MachineStage";
 import { OrvexaSymbol, OrvexaWordmark } from "@/components/ui/OrvexaLogo";
 import { PHOTO_CREDITS } from "@/data/photoCredits";
-import { CONTACT, quoteLink } from "@/data/contact";
+import { quoteLink, useContact } from "@/data/contact";
 
 interface ContactProps {
   /** Máquina desde la que se pidió la cotización (botones de la flota y de la sección solar). */
@@ -30,6 +30,8 @@ const inputClass =
 const labelClass = "text-[11px] font-mono text-[#9BA2A6] uppercase block mb-1";
 
 export function ContactSection({ initialMachine }: ContactProps) {
+  // Datos de contacto: se cambian desde la app y llegan de Supabase.
+  const CONTACT = useContact();
   const [status, setStatus] = useState<"idle" | "sent" | "unconfigured">("idle");
   const [formData, setFormData] = useState({
     name: "",
@@ -64,7 +66,7 @@ export function ContactSection({ initialMachine }: ContactProps) {
       formData.posts && `Cantidad de postes: ${formData.posts}`,
       formData.message && `Detalles: ${formData.message}`,
     ].filter(Boolean);
-    const link = quoteLink(lines.join("\n"));
+    const link = quoteLink(lines.join("\n"), CONTACT);
     if (!link) {
       setStatus("unconfigured");
       return;
