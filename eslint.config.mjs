@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // La app móvil (Flutter) vive aparte y su build trae JS generado.
+    "mobile/**",
   ]),
 ]);
 
