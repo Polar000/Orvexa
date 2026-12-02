@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  // Dominio del sitio: de aquí salen las direcciones completas de la imagen para compartir y el canónico.
+  metadataBase: new URL("https://grupoorvexa.com"),
+  alternates: { canonical: "/" },
   title: "Orvexa | Hincado solar y maquinaria con operador",
   description:
     "Hincado de perfiles para parques solares con hincadora HWL600R, trabajos con Bobcat y alquiler de maquinaria con operador. Cobro por hincado o por día.",
@@ -19,6 +22,7 @@ export const metadata: Metadata = {
     description:
       "Hincado de perfiles para parques solares, trabajos con Bobcat y alquiler de maquinaria con operador.",
     siteName: "Orvexa",
+    url: "/",
     locale: "es_GT",
     type: "website",
   },
