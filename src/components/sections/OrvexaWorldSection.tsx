@@ -18,7 +18,7 @@ export function OrvexaWorldSection() {
       icon: Sun,
       stats: "400–500 hincados por día",
       tag: "PARQUES SOLARES",
-      image: "/images/site/solar-park.jpg",
+      image: "/images/site/solar-park.webp",
     },
     {
       id: "terreno",
@@ -29,7 +29,7 @@ export function OrvexaWorldSection() {
       icon: Layers,
       stats: "Bobcat con operador",
       tag: "APOYO EN OBRA",
-      image: "/images/site/loader-site.jpg",
+      image: "/images/site/loader-site.webp",
     },
     {
       id: "acarreo",
@@ -40,7 +40,7 @@ export function OrvexaWorldSection() {
       icon: Truck,
       stats: "Apoyo diario en sitio",
       tag: "APOYO EN OBRA",
-      image: "/images/site/solar-sunset.jpg",
+      image: "/images/site/solar-sunset.webp",
     },
     {
       id: "alquiler",
@@ -51,7 +51,7 @@ export function OrvexaWorldSection() {
       icon: Wrench,
       stats: "Por hincado o por día",
       tag: "ALQUILER",
-      image: "/images/site/earthmoving-dusk.jpg",
+      image: "/images/site/earthmoving-dusk.webp",
     },
   ];
   const zone = zones[activeZone];

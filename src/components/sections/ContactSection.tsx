@@ -107,7 +107,7 @@ export function ContactSection({ initialMachine }: ContactProps) {
 
             <div className="lg:col-span-6 relative h-[320px] bg-[#080A0B] border border-[#252B2F] rounded-2xl overflow-hidden">
               <div className="absolute inset-0 p-6 pb-10">
-                <MachineStage src="/images/fleet/hwl600r.png" alt="Hincadora solar HWL600R de Orvexa" sizes="(min-width: 1024px) 45vw, 100vw" />
+                <MachineStage src="/images/fleet/hwl600r.webp" alt="Hincadora solar HWL600R de Orvexa" sizes="(min-width: 1024px) 45vw, 100vw" />
               </div>
               <div className="absolute bottom-3 left-3 bg-[#15191C]/80 px-3 py-1 rounded text-[10px] font-mono text-[#F5B800] border border-[#252B2F]">
                 HINCADORA HWL600R

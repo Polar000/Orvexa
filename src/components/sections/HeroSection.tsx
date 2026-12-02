@@ -15,7 +15,7 @@ export function HeroSection({ onQuoteClick }: HeroSectionProps) {
       <div className="absolute inset-0 z-0">
         <div className="hidden lg:block absolute right-[3%] top-[12%] bottom-[14%] w-[46%] max-w-[760px]">
           <MachineStage
-            src="/images/fleet/hwl600r.png"
+            src="/images/fleet/hwl600r.webp"
             alt="Hincadora solar HWL600R de Orvexa"
             sizes="(min-width: 1024px) 46vw, 1px"
             preload
@@ -74,7 +74,7 @@ export function HeroSection({ onQuoteClick }: HeroSectionProps) {
 
           {/* FOTO DE LA HINCADORA (celular y tablet) */}
           <div className="lg:hidden relative h-72 sm:h-96">
-            <MachineStage src="/images/fleet/hwl600r.png" alt="Hincadora solar HWL600R de Orvexa" sizes="(min-width: 1024px) 1px, 90vw" />
+            <MachineStage src="/images/fleet/hwl600r.webp" alt="Hincadora solar HWL600R de Orvexa" sizes="(min-width: 1024px) 1px, 90vw" />
           </div>
         </div>
       </div>

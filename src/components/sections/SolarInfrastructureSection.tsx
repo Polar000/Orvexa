@@ -60,7 +60,7 @@ export function SolarInfrastructureSection({ onQuoteClick }: SolarProps) {
           {/* FOTO DE LA HINCADORA */}
           <div className="lg:col-span-6 relative bg-[#080A0B] border border-[#252B2F] rounded-3xl min-h-[460px] overflow-hidden shadow-2xl">
             <div className="absolute inset-0 p-8 pb-28">
-              <MachineStage src="/images/fleet/hwl600r.png" alt="Hincadora solar HWL600R de Orvexa" sizes="(min-width: 1024px) 45vw, 100vw" />
+              <MachineStage src="/images/fleet/hwl600r.webp" alt="Hincadora solar HWL600R de Orvexa" sizes="(min-width: 1024px) 45vw, 100vw" />
             </div>
 
             <div className="absolute bottom-4 left-4 right-4 bg-[#15191C]/90 border border-[#252B2F] p-4 rounded-xl backdrop-blur-md flex items-center justify-between">

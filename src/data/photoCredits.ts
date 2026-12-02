@@ -14,28 +14,28 @@ export interface PhotoCredit {
 
 export const PHOTO_CREDITS: PhotoCredit[] = [
   {
-    file: 'solar-park.jpg',
+    file: 'solar-park.webp',
     author: 'Hp.Baumeler',
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
     source: 'https://commons.wikimedia.org/wiki/File:Solar_Power_Plant_Keetmanshoop.jpg',
   },
   {
-    file: 'loader-site.jpg',
+    file: 'loader-site.webp',
     author: 'Bob Adams',
     license: 'CC BY-SA 2.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0',
     source: 'https://commons.wikimedia.org/wiki/File:Bobcat_S650_skid_steer_loader_(15084521732).jpg',
   },
   {
-    file: 'solar-sunset.jpg',
+    file: 'solar-sunset.webp',
     author: 'Dietmar Rabich',
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
     source: 'https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Solarpark_--_2014_--_7060.jpg',
   },
   {
-    file: 'earthmoving-dusk.jpg',
+    file: 'earthmoving-dusk.webp',
     author: 'Triplec85',
     license: 'CC0',
     source: 'https://commons.wikimedia.org/wiki/File:2021-08-14_Abendd%C3%A4mmerung_in_Werbach_11.jpg',
