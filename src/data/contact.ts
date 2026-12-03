@@ -72,3 +72,8 @@ export function quoteLink(text: string, contact: Contact = CONTACT): string | nu
   }
   return null;
 }
+
+/** Redes sociales de Orvexa. Lo que quede vacío no se muestra. */
+export const SOCIAL = {
+  facebook: "https://www.facebook.com/profile.php?id=61597374981463",
+};
