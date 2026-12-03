@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   title: "Orvexa | Maquinaria y servicios para tu obra",
   description:
-    "Maquinaria con operador y servicios para obra en toda Guatemala. Hincado de perfiles para parques solares con hincadora HWL600R, y más servicios en camino. Próximamente, Bobcat.",
+    "Maquinaria con operador y servicios para obra en toda Guatemala. Hincado de perfiles para parques solares y estudio de suelo con hincado de prueba, con hincadora HWL600R, y más servicios en camino. Próximamente, Bobcat.",
   keywords: [
     "Hincado solar",
     "Hincadora",
@@ -15,6 +15,8 @@ export const metadata: Metadata = {
     "Bobcat",
     "Alquiler de maquinaria con operador",
     "Servicios para obra",
+    "Estudio de suelo",
+    "Hincado de prueba",
     "Guatemala",
     "Orvexa",
   ],

@@ -22,6 +22,7 @@ interface ContactProps {
 
 const SERVICES = [
   "Hincado solar (HWL600R)",
+  "Estudio de suelo (hincado de prueba)",
   "Nivelación o apoyo con Bobcat (próximamente)",
   "Alquiler de hincadora con operador",
   "Alquiler de Bobcat con operador (próximamente)",
@@ -29,7 +30,7 @@ const SERVICES = [
 ];
 
 function serviceFor(machine?: string) {
-  if (/bobcat/i.test(machine ?? "")) return SERVICES[1];
+  if (/bobcat/i.test(machine ?? "")) return SERVICES.find((s) => /bobcat/i.test(s)) ?? SERVICES[0];
   return SERVICES[0];
 }
 

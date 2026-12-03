@@ -46,7 +46,8 @@ export const FLEET_CATALOG: EquipmentItem[] = [
     ],
     applications: [
       'Hincado de perfiles para trackers y estructuras fijas',
-      'Parques solares de cualquier tamaño'
+      'Parques solares de cualquier tamaño',
+      'Hincado de prueba para estudio de suelo'
     ],
     availability: 'IMMEDIATE',
     operatingWeight: '6.2 Tn',

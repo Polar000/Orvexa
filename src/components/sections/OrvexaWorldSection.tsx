@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { HardHat, Layers, Sun, Truck, Wrench } from "lucide-react";
+import { ClipboardCheck, HardHat, Layers, Sun, Truck, Wrench } from "lucide-react";
 import { SitePhoto } from "@/components/ui/SitePhoto";
 
-/** Qué hace Orvexa: cuatro servicios, cada uno con su foto. */
+/** Qué hace Orvexa: sus servicios, cada uno con su foto. */
 export function OrvexaWorldSection() {
   const [activeZone, setActiveZone] = useState<number>(0);
 
@@ -21,9 +21,20 @@ export function OrvexaWorldSection() {
       image: "/images/site/solar-park.webp",
     },
     {
+      id: "suelo",
+      short: "SUELO",
+      code: "02 / ESTUDIO DE SUELO",
+      title: "Estudio de suelo con hincado de prueba",
+      desc: "Antes de tu proyecto, hincamos perfiles de prueba en el terreno para conocer el suelo: hasta qué profundidad entra el perfil, cuánto tarda y si hay roca. Así el diseño de las estructuras se define sin sorpresas.",
+      icon: ClipboardCheck,
+      stats: "Antes de construir",
+      tag: "ESTUDIO DE SUELO",
+      image: "/images/site/earthmoving-dusk.webp",
+    },
+    {
       id: "terreno",
       short: "TERRENO",
-      code: "02 / PREPARACIÓN DE TERRENO",
+      code: "03 / PREPARACIÓN DE TERRENO",
       title: "Nivelación y limpieza con Bobcat",
       desc: "Muy pronto: nivelar, limpiar frentes de trabajo y arreglar caminos internos antes y después del hincado.",
       icon: Layers,
@@ -34,7 +45,7 @@ export function OrvexaWorldSection() {
     {
       id: "acarreo",
       short: "ACARREO",
-      code: "03 / ACARREO EN SITIO",
+      code: "04 / ACARREO EN SITIO",
       title: "Movimiento de material en obra",
       desc: "Llevamos perfiles, estructuras y material dentro del sitio para que el frente de hincado no se detenga.",
       icon: Truck,
@@ -45,7 +56,7 @@ export function OrvexaWorldSection() {
     {
       id: "alquiler",
       short: "ALQUILER",
-      code: "04 / ALQUILER CON OPERADOR",
+      code: "05 / ALQUILER CON OPERADOR",
       title: "Renta de máquina con operador",
       desc: "Renta la hincadora con nuestro operador (y pronto también el Bobcat). El hincado se cobra por perfil hincado.",
       icon: Wrench,
@@ -104,7 +115,7 @@ export function OrvexaWorldSection() {
               </div>
             </div>
 
-            <div className="grid grid-cols-4 gap-2 pt-4 border-t border-[#252B2F] z-10">
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 pt-4 border-t border-[#252B2F] z-10">
               {zones.map((z, idx) => (
                 <button
                   key={z.id}

@@ -36,6 +36,7 @@ export function SolarInfrastructureSection({ onQuoteClick }: SolarProps) {
               {[
                 "Hincado de perfiles para estructuras fijas y trackers",
                 "Hincadora HWL600R con su operador y ayudante",
+                "Hincado de prueba para estudio de suelo, antes del proyecto",
                 "Registro diario de hincados por máquina, con fotos",
                 "Próximamente: nivelación y limpieza del terreno con Bobcat",
               ].map((item, idx) => (
