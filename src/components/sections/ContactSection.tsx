@@ -22,7 +22,7 @@ interface ContactProps {
 
 const SERVICES = [
   "Hincado solar (HWL600R)",
-  "Estudio de suelo (hincado de prueba)",
+  "Estudio de suelo",
   "Nivelación o apoyo con Bobcat (próximamente)",
   "Alquiler de hincadora con operador",
   "Alquiler de Bobcat con operador (próximamente)",
