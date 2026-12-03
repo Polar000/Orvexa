@@ -23,7 +23,7 @@ const REASONS = [
   {
     title: "COBRO CLARO",
     sub: "Sin sorpresas.",
-    desc: "Cobramos por hincado, con la tarifa acordada desde el inicio. No cambia a mitad del proyecto.",
+    desc: "El hincado se cobra por perfil hincado y el estudio de suelo se cotiza aparte, con la tarifa acordada desde el inicio. No cambia a mitad del proyecto.",
   },
 ];
 
