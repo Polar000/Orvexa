@@ -46,7 +46,7 @@ export function Navbar({ onQuoteClick }: NavbarProps) {
           <div className="flex flex-col gap-1.5">
             <OrvexaWordmark className="h-[18px] w-[118px] text-[#F5F6F3] group-hover:text-[#F5B800] transition-colors duration-300" />
             <span className="text-[9px] font-mono tracking-widest text-[#9BA2A6] uppercase">
-              HINCADO SOLAR Y MAQUINARIA
+              MAQUINARIA Y SERVICIOS
             </span>
           </div>
         </Link>

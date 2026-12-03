@@ -9,19 +9,19 @@ export function ConstructionSection() {
     {
       code: "01",
       title: "COTIZACIÓN",
-      desc: "Nos cuentas cuántos postes son, dónde está la obra y para cuándo la necesitas. Te cotizamos por hincado o por día.",
+      desc: "Nos cuentas qué trabajo necesitas, dónde está la obra y para cuándo. Te enviamos la cotización; el hincado, por perfil hincado.",
       note: "Tarifa acordada desde el inicio",
     },
     {
       code: "02",
       title: "MOVILIZACIÓN",
-      desc: "Llevamos la hincadora a tu obra, con su operador y su ayudante.",
+      desc: "Llevamos la máquina a tu obra con su operador; la hincadora, también con su ayudante.",
       note: "Máquina y personal propios",
     },
     {
       code: "03",
-      title: "HINCADO Y REPORTE DIARIO",
-      desc: "Cada jornada registramos los hincados de cada máquina, con fotos, horómetro y combustible.",
+      title: "TRABAJO Y REPORTE DIARIO",
+      desc: "Cada jornada registramos el avance de cada máquina, con fotos, horómetro y combustible.",
       note: "Avance día por día",
     },
     {

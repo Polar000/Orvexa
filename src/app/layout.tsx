@@ -5,22 +5,24 @@ export const metadata: Metadata = {
   // Dominio del sitio: de aquí salen las direcciones completas de la imagen para compartir y el canónico.
   metadataBase: new URL("https://grupoorvexa.com"),
   alternates: { canonical: "/" },
-  title: "Orvexa | Hincado solar y maquinaria con operador",
+  title: "Orvexa | Maquinaria y servicios para tu obra",
   description:
-    "Hincado de perfiles para parques solares con hincadora HWL600R y alquiler de maquinaria con operador en toda Guatemala. Cobro por hincado o por día. Próximamente, Bobcat.",
+    "Maquinaria con operador y servicios para obra en toda Guatemala. Hincado de perfiles para parques solares con hincadora HWL600R, y más servicios en camino. Próximamente, Bobcat.",
   keywords: [
     "Hincado solar",
     "Hincadora",
     "Parques solares",
     "Bobcat",
     "Alquiler de maquinaria con operador",
+    "Servicios para obra",
+    "Guatemala",
     "Orvexa",
   ],
   authors: [{ name: "Orvexa" }],
   openGraph: {
-    title: "Orvexa | Hincado solar y maquinaria con operador",
+    title: "Orvexa | Maquinaria y servicios para tu obra",
     description:
-      "Hincado de perfiles para parques solares y alquiler de maquinaria con operador en toda Guatemala.",
+      "Maquinaria con operador y servicios para obra en toda Guatemala, empezando por el hincado solar.",
     siteName: "Orvexa",
     url: "/",
     locale: "es_GT",

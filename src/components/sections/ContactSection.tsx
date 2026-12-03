@@ -100,7 +100,7 @@ export function ContactSection({ initialMachine }: ContactProps) {
                 <span className="text-[#F5B800]">PROYECTO?</span>
               </h2>
               <p className="text-base sm:text-lg text-[#9BA2A6] font-sans font-light max-w-lg">
-                Cuéntanos de tu obra y te enviamos una cotización: hincado solar o alquiler de la hincadora con operador.
+                Cuéntanos de tu obra y qué necesitas, y te enviamos una cotización.
               </p>
               <div className="flex flex-wrap gap-4 pt-2">
                 <a
@@ -131,7 +131,7 @@ export function ContactSection({ initialMachine }: ContactProps) {
               <span className="text-xs font-mono tracking-widest text-[#F5B800] uppercase font-bold">CONTACTO DIRECTO</span>
               <h3 className="font-heading text-3xl font-extrabold text-[#F5F6F3] uppercase tracking-tight">HABLA CON ORVEXA</h3>
               <p className="text-sm text-[#9BA2A6] font-sans">
-                Cotizaciones de hincado solar y alquiler de maquinaria con operador.
+                Cotizaciones de hincado solar, maquinaria con operador y otros trabajos en obra.
               </p>
             </div>
 
@@ -282,7 +282,7 @@ export function ContactSection({ initialMachine }: ContactProps) {
             <span>© {new Date().getFullYear()} ORVEXA. TODOS LOS DERECHOS RESERVADOS.</span>
           </div>
           <div className="flex items-center gap-4">
-            <span>HINCADO SOLAR Y MAQUINARIA CON OPERADOR.</span>
+            <span>MAQUINARIA Y SERVICIOS PARA TU OBRA.</span>
             {SOCIAL.facebook && (
               <a href={SOCIAL.facebook} target="_blank" rel="noopener noreferrer" aria-label="Orvexa en Facebook" className="text-[#9BA2A6] hover:text-[#F5B800] transition-colors">
                 <FacebookIcon className="w-4 h-4" />

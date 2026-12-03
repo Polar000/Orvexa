@@ -18,12 +18,12 @@ const REASONS = [
   {
     title: "AVANCE DIARIO",
     sub: "Sabes cuánto se hizo.",
-    desc: "Registramos los hincados de cada jornada y por máquina, así el avance de tu proyecto siempre está claro.",
+    desc: "Registramos el trabajo de cada jornada y por máquina, así el avance de tu proyecto siempre está claro.",
   },
   {
     title: "COBRO CLARO",
     sub: "Sin sorpresas.",
-    desc: "Por hincado o por día, acordado desde el inicio. La tarifa no cambia a mitad del proyecto.",
+    desc: "Cobramos por hincado, con la tarifa acordada desde el inicio. No cambia a mitad del proyecto.",
   },
 ];
 

@@ -47,9 +47,9 @@ export function OrvexaWorldSection() {
       short: "ALQUILER",
       code: "04 / ALQUILER CON OPERADOR",
       title: "Renta de máquina con operador",
-      desc: "Renta la hincadora con nuestro operador (y pronto también el Bobcat). Cobramos por hincado o por día, según tu proyecto.",
+      desc: "Renta la hincadora con nuestro operador (y pronto también el Bobcat). El hincado se cobra por perfil hincado.",
       icon: Wrench,
-      stats: "Por hincado o por día",
+      stats: "Cobro por hincado",
       tag: "ALQUILER",
       image: "/images/site/earthmoving-dusk.webp",
     },
@@ -68,7 +68,7 @@ export function OrvexaWorldSection() {
             QUÉ HACEMOS.
           </h2>
           <p className="text-base sm:text-lg text-[#9BA2A6] font-sans font-light">
-            Hincado solar y trabajo de apoyo en obra, con maquinaria y personal propio.
+            Servicios para tu obra con maquinaria y personal propio. Empezamos con el hincado solar y vamos sumando más.
           </p>
         </div>
 
