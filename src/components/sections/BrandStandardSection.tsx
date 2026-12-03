@@ -8,7 +8,7 @@ const REASONS = [
   {
     title: "MÁQUINA PROPIA",
     sub: "El equipo es nuestro.",
-    desc: "La hincadora y el Bobcat son de Orvexa, con su mantenimiento registrado. No dependemos de terceros para llegar a tu obra.",
+    desc: "La hincadora es de Orvexa, con su mantenimiento registrado, y pronto también el Bobcat. No dependemos de terceros para llegar a tu obra.",
   },
   {
     title: "OPERADOR INCLUIDO",

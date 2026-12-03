@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { ArrowRight, CheckCircle2, Cpu, HardHat } from "lucide-react";
-import { FLEET_CATALOG, EquipmentItem } from "@/data/fleet";
+import { FLEET_CATALOG, EquipmentItem, isComingSoon } from "@/data/fleet";
 import { MachineStage } from "@/components/ui/MachineStage";
 
 interface FleetSectionProps {
@@ -12,6 +12,7 @@ interface FleetSectionProps {
 
 export function FleetShowroomSection({ onSelectMachine, onQuoteClick }: FleetSectionProps) {
   const [activeMachine, setActiveMachine] = useState<EquipmentItem>(FLEET_CATALOG[0]);
+  const soon = isComingSoon(activeMachine);
 
   return (
     <section id="maquinaria" className="relative w-full min-h-screen bg-[#15191C] py-24 border-t border-[#252B2F]/60 overflow-hidden">
@@ -46,6 +47,7 @@ export function FleetShowroomSection({ onSelectMachine, onQuoteClick }: FleetSec
                 }`}
               >
                 {item.code}
+                {isComingSoon(item) && <span className="ml-2 opacity-70">· PRÓXIMAMENTE</span>}
               </button>
             ))}
           </div>
@@ -67,6 +69,12 @@ export function FleetShowroomSection({ onSelectMachine, onQuoteClick }: FleetSec
             )}
 
 
+            {soon && (
+              <div className="absolute top-4 left-4 px-3 py-1.5 bg-[#F5B800] text-[#080A0B] rounded text-[11px] font-mono font-bold uppercase tracking-widest">
+                Próximamente
+              </div>
+            )}
+
             <div className="absolute bottom-4 right-4 flex items-center gap-2 px-3 py-1.5 bg-[#15191C]/80 backdrop-blur-md border border-[#252B2F] rounded text-[10px] font-mono text-[#F5B800] uppercase font-bold">
               <span>{activeMachine.powerRating}</span>
             </div>
@@ -80,7 +88,7 @@ export function FleetShowroomSection({ onSelectMachine, onQuoteClick }: FleetSec
                   {activeMachine.categoryLabel}
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-[10px] font-mono tracking-widest uppercase font-bold px-2.5 py-1 rounded border bg-[#F5B800]/10 text-[#F5B800] border-[#F5B800]/30">
-                  <HardHat className="w-3 h-3" /> CON OPERADOR
+                  <HardHat className="w-3 h-3" /> {soon ? "PRÓXIMAMENTE" : "CON OPERADOR"}
                 </span>
               </div>
 
@@ -91,6 +99,11 @@ export function FleetShowroomSection({ onSelectMachine, onQuoteClick }: FleetSec
                 <p className="text-sm text-[#9BA2A6] mt-2 font-sans leading-relaxed">
                   {activeMachine.description}
                 </p>
+                {soon && (
+                  <p className="text-sm text-[#F5B800] mt-3 font-sans">
+                    Todavía no está en la flota. Escríbenos si la vas a necesitar y te avisamos cuando esté lista.
+                  </p>
+                )}
               </div>
 
               {/* TECHNICAL SPECIFICATIONS GRID */}
@@ -137,7 +150,7 @@ export function FleetShowroomSection({ onSelectMachine, onQuoteClick }: FleetSec
                 onClick={onQuoteClick}
                 className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 bg-[#F5B800] hover:bg-[#FFD23F] text-[#080A0B] font-mono font-bold text-xs uppercase tracking-widest rounded transition-all duration-300 shadow-lg"
               >
-                <span>COTIZAR CON {activeMachine.code}</span>
+                <span>{soon ? `PREGUNTAR POR ${activeMachine.code}` : `COTIZAR CON ${activeMachine.code}`}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

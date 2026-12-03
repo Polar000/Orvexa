@@ -15,7 +15,8 @@ export interface EquipmentItem {
   description: string;
   detailedSpecs: MachineSpec[];
   applications: string[];
-  availability: 'IMMEDIATE' | 'RESERVED' | 'IN_OPERATION';
+  /** COMING_SOON: todavía no está en la flota; la página la muestra como "Próximamente". */
+  availability: 'IMMEDIATE' | 'RESERVED' | 'IN_OPERATION' | 'COMING_SOON';
   operatingWeight: string;
   enginePower: string;
   bucketCapacity?: string;
@@ -76,10 +77,13 @@ export const FLEET_CATALOG: EquipmentItem[] = [
       'Acarreo rápido de estructuras, perfiles y material en sitio',
       'Limpieza y arreglo de caminos internos del parque solar'
     ],
-    availability: 'IMMEDIATE',
+    availability: 'COMING_SOON',
     operatingWeight: '3.8 Tn',
     enginePower: '74 HP',
     bucketCapacity: '0.65 m³',
     featured: true
   }
 ];
+
+/** La máquina todavía no está disponible (se muestra como "Próximamente"). */
+export const isComingSoon = (item: EquipmentItem) => item.availability === 'COMING_SOON';

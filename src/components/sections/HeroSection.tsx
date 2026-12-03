@@ -34,7 +34,7 @@ export function HeroSection({ onQuoteClick }: HeroSectionProps) {
           <div className="inline-flex items-center gap-3 px-4 py-2 bg-[#15191C]/90 border border-[#F5B800]/40 rounded-full backdrop-blur-md">
             <span className="w-2 h-2 rounded-full bg-[#F5B800] animate-ping" />
             <span className="text-[11px] font-mono tracking-widest text-[#F5B800] uppercase font-bold">
-              HINCADO SOLAR / BOBCAT / ALQUILER CON OPERADOR
+              HINCADO SOLAR / ALQUILER CON OPERADOR
             </span>
           </div>
 
@@ -50,7 +50,7 @@ export function HeroSection({ onQuoteClick }: HeroSectionProps) {
 
           {/* SUBTEXT */}
           <p className="text-lg sm:text-xl text-[#9BA2A6] max-w-xl font-sans font-light leading-relaxed">
-            Hincamos perfiles para parques solares con nuestra hincadora HWL600R y preparamos el terreno con Bobcat. Trabajamos con operadores propios y cobramos por hincado o por d&#237;a.
+            Hincamos perfiles para parques solares con nuestra hincadora HWL600R. Trabajamos con operadores propios y cobramos por hincado o por d&#237;a. Pr&#243;ximamente, tambi&#233;n Bobcat para preparar el terreno.
           </p>
 
           {/* BUTTONS */}
@@ -84,7 +84,7 @@ export function HeroSection({ onQuoteClick }: HeroSectionProps) {
         <div className="flex items-center gap-6 text-xs font-mono text-[#9BA2A6]">
           <span className="flex items-center gap-2">
             <Zap className="w-4 h-4 text-[#F5B800]" />
-            HINCADORA HWL600R Y BOBCAT CON OPERADOR
+            HINCADORA HWL600R CON OPERADOR
           </span>
           <span className="hidden sm:inline text-[#252B2F]">|</span>
           <span className="hidden sm:inline">COBRO POR HINCADO O POR DÍA</span>

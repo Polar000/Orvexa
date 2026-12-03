@@ -14,9 +14,9 @@ interface ContactProps {
 
 const SERVICES = [
   "Hincado solar (HWL600R)",
-  "Nivelación o apoyo con Bobcat",
+  "Nivelación o apoyo con Bobcat (próximamente)",
   "Alquiler de hincadora con operador",
-  "Alquiler de Bobcat con operador",
+  "Alquiler de Bobcat con operador (próximamente)",
   "Otro",
 ];
 
@@ -92,7 +92,7 @@ export function ContactSection({ initialMachine }: ContactProps) {
                 <span className="text-[#F5B800]">PROYECTO?</span>
               </h2>
               <p className="text-base sm:text-lg text-[#9BA2A6] font-sans font-light max-w-lg">
-                Cuéntanos de tu obra y te enviamos una cotización: hincado solar, trabajo con Bobcat o alquiler con operador.
+                Cuéntanos de tu obra y te enviamos una cotización: hincado solar o alquiler de la hincadora con operador.
               </p>
               <div className="flex flex-wrap gap-4 pt-2">
                 <a
@@ -123,7 +123,7 @@ export function ContactSection({ initialMachine }: ContactProps) {
               <span className="text-xs font-mono tracking-widest text-[#F5B800] uppercase font-bold">CONTACTO DIRECTO</span>
               <h3 className="font-heading text-3xl font-extrabold text-[#F5F6F3] uppercase tracking-tight">HABLA CON ORVEXA</h3>
               <p className="text-sm text-[#9BA2A6] font-sans">
-                Cotizaciones de hincado solar, trabajos con Bobcat y alquiler de maquinaria con operador.
+                Cotizaciones de hincado solar y alquiler de maquinaria con operador.
               </p>
             </div>
 

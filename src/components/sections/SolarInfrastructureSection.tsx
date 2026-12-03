@@ -37,7 +37,7 @@ export function SolarInfrastructureSection({ onQuoteClick }: SolarProps) {
                 "Hincado de perfiles para estructuras fijas y trackers",
                 "De 400 a 500 hincados por jornada con la HWL600R",
                 "Registro diario de hincados por máquina, con fotos",
-                "Nivelación y limpieza del terreno con Bobcat",
+                "Próximamente: nivelación y limpieza del terreno con Bobcat",
               ].map((item, idx) => (
                 <div key={idx} className="flex items-start gap-3">
                   <CheckCircle2 className="w-5 h-5 text-[#F5B800] shrink-0 mt-0.5" />

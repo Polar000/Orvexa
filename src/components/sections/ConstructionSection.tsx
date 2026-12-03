@@ -15,7 +15,7 @@ export function ConstructionSection() {
     {
       code: "02",
       title: "MOVILIZACIÓN",
-      desc: "Llevamos la hincadora y el Bobcat a tu obra, con su operador y, en la hincadora, su ayudante.",
+      desc: "Llevamos la hincadora a tu obra, con su operador y su ayudante.",
       note: "Máquina y personal propios",
     },
     {
