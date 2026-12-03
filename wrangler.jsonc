@@ -1,0 +1,11 @@
+// Publicación en Cloudflare Workers: la página es estática, así que solo sirve
+// los archivos que deja `npm run build` en la carpeta out/.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "orvexa",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  }
+}
