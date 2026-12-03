@@ -42,8 +42,7 @@ export const FLEET_CATALOG: EquipmentItem[] = [
       { label: 'Peso Operativo', value: '6,200 kg' },
       { label: 'Potencia de Motor', value: '95 HP Diesel Turbo' },
       { label: 'Fuerza de Impacto', value: '1,350 Joules' },
-      { label: 'Altura Máx. Hincado', value: '4.20 m' },
-      { label: 'Rendimiento Promedio', value: '400 - 500 hincados / día' }
+      { label: 'Altura Máx. Hincado', value: '4.20 m' }
     ],
     applications: [
       'Hincado de perfiles para trackers y estructuras fijas',

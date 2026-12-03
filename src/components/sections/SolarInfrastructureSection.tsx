@@ -35,7 +35,7 @@ export function SolarInfrastructureSection({ onQuoteClick }: SolarProps) {
             <div className="space-y-3">
               {[
                 "Hincado de perfiles para estructuras fijas y trackers",
-                "De 400 a 500 hincados por jornada con la HWL600R",
+                "Hincadora HWL600R con su operador y ayudante",
                 "Registro diario de hincados por máquina, con fotos",
                 "Próximamente: nivelación y limpieza del terreno con Bobcat",
               ].map((item, idx) => (
@@ -69,7 +69,7 @@ export function SolarInfrastructureSection({ onQuoteClick }: SolarProps) {
                   HINCADORA SOLAR HWL600R
                 </span>
                 <span className="text-[10px] font-mono text-[#9BA2A6]">
-                  400–500 HINCADOS POR DÍA
+                  CON OPERADOR Y AYUDANTE
                 </span>
               </div>
               <Zap className="w-6 h-6 text-[#F5B800]" />

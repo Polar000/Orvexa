@@ -16,7 +16,7 @@ export function OrvexaWorldSection() {
       title: "Hincado de perfiles solares",
       desc: "Hincamos los perfiles que sostienen los paneles, para estructuras fijas y trackers, con la HWL600R, su operador y ayudante.",
       icon: Sun,
-      stats: "400–500 hincados por día",
+      stats: "Con operador y ayudante",
       tag: "PARQUES SOLARES",
       image: "/images/site/solar-park.webp",
     },
